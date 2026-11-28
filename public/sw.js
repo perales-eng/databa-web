@@ -9,8 +9,8 @@
 //
 // Privacy: ante logout, la app manda postMessage({type: "purge-user-cache"}).
 
-const ASSETS_CACHE = "databa-assets-v8";
-const HTML_CACHE = "databa-html-v8";
+const ASSETS_CACHE = "databa-assets-v9";
+const HTML_CACHE = "databa-html-v9";
 
 // Seed de "medir sesión temp": una URL que el server renderiza como shell
 // client-only (idéntico para cualquier tempId). Cacheamos ese response una
@@ -137,6 +137,29 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
+
+  // Assets de build inmutables (chunks JS, CSS). Cache-first, SIN mirar
+  // req.destination: los prefetch de Next pueden tener destination "" y se
+  // escapaban del handler de assets por-destino, quedando sin cachear. Si una
+  // ruta se visita por primera vez OFFLINE y su chunk no está cacheado, el
+  // import() falla con ChunkLoadError → "algo salió mal". Al cachear acá todo
+  // lo que se pidió alguna vez online, la navegación offline no revienta.
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(
+      caches.open(ASSETS_CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const res = await fetch(req);
+          if (res.ok) cache.put(req, res.clone()).catch(() => {});
+          return res;
+        } catch {
+          return cached || Response.error();
+        }
+      }),
+    );
+    return;
+  }
 
   const fullNav = isFullNavigation(req);
   const rsc = isRscRequest(req);
