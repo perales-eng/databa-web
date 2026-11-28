@@ -28,7 +28,14 @@ export default function AppError({
             Probá de nuevo en un momento. {error.digest ? `(${error.digest})` : ""}
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-3">
+          {/* DIAGNÓSTICO TEMPORAL: muestra el error real en pantalla para
+              debuggear la PWA (donde no hay consola accesible). Quitar luego. */}
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-2 text-left text-[11px] leading-snug text-muted-foreground">
+            [AppError] {String(error?.name ?? "")}: {String(error?.message ?? "")}
+            {error?.digest ? `\ndigest: ${error.digest}` : ""}
+            {error?.stack ? `\n\n${error.stack}` : ""}
+          </pre>
           <Button onClick={reset} size="sm">
             <RotateCw className="h-4 w-4" /> Reintentar
           </Button>
