@@ -79,11 +79,15 @@ export function SessionForm({ studentId, initial }: Props) {
       // Si es PROGRAMADA, no tiene sentido abrir medir ahora — volvemos al
       // perfil donde aparece como pendiente.
       if (newSessionType === "IMMEDIATE") {
-        router.push(`/sessions/${result.id}/measure`);
+        // Navegación DURA: la ruta de medir temp es un shell aliaseado por el
+        // SW (seed). Un soft-nav (router.push) pide un RSC que no matchea la URL
+        // temp y la navegación no completa en la PWA. window.location deja que el
+        // SW sirva el seed HTML-full (+ chunks) y TempMeasure lee el uuid de la
+        // URL. Seguro offline gracias a warmSibling + cache de chunks.
+        window.location.href = `/sessions/${result.id}/measure`;
       } else {
         router.push(`/students/${studentId}`);
       }
-      router.refresh();
       return;
     }
     toast.success(initial ? "Sesión actualizada" : "Sesión creada");

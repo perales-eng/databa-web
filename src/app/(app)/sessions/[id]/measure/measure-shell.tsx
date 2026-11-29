@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -165,7 +164,6 @@ function MeasurePad({
 }
 
 export function MeasureShell({ sessionId, studentId, studentName, behaviorMethods }: Props) {
-  const router = useRouter();
   const [savedCounts, setSavedCounts] = React.useState<Record<string, number>>({});
   const [completing, setCompleting] = React.useState(false);
   const [sessionStartMs] = React.useState<number>(() => Date.now());
@@ -196,12 +194,13 @@ export function MeasureShell({ sessionId, studentId, studentName, behaviorMethod
     const target = sessionId.startsWith("temp-")
       ? `/students/${studentId}`
       : `/sessions/${sessionId}`;
-    // Soft-navigation (router) en vez de window.location: una navegación dura
-    // offline pide el HTML-full (no cacheado) y cae a offline.html. router
-    // hace fetch RSC, que sí está cacheado desde que se visitó la página.
-    // replace() para que "atrás" no vuelva a la medición ya completada.
-    router.replace(target);
-    router.refresh();
+    // Navegación DURA (recarga completa) en vez de router. Antes era soft-nav,
+    // pero en la PWA el router no completaba la navegación al finalizar (quedaba
+    // trabado en medir). Ahora es seguro offline: warmSibling cachea el HTML-full
+    // del perfil y el SW cachea los chunks, así que la recarga se sirve del cache.
+    // Además garantiza que el perfil muestre la sesión pendiente recién encolada
+    // (lee IndexedDB en carga limpia). Online, SyncRefresh refresca vía el evento.
+    window.location.href = target;
   }
 
   if (behaviorMethods.length === 0) {
