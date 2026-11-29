@@ -9,8 +9,8 @@
 //
 // Privacy: ante logout, la app manda postMessage({type: "purge-user-cache"}).
 
-const ASSETS_CACHE = "databa-assets-v10";
-const HTML_CACHE = "databa-html-v10";
+const ASSETS_CACHE = "databa-assets-v11";
+const HTML_CACHE = "databa-html-v11";
 
 // Seed de "medir sesión temp": una URL que el server renderiza como shell
 // client-only (idéntico para cualquier tempId). Cacheamos ese response una

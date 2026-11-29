@@ -11,9 +11,11 @@ import {
   enqueue,
   genTempId,
   getCache,
+  getIdMapSnapshot,
   isNetworkError,
   isOnline,
   isTempId,
+  listCacheKeys,
   processQueue,
   putCache,
   subscribeToChanges,
@@ -240,7 +242,6 @@ export function useTempItems<T extends { tempId: string }>(keyPrefix: string): T
   React.useEffect(() => {
     let cancelled = false;
     async function refresh() {
-      const { listCacheKeys, getCache, getIdMapSnapshot } = await import("./offline-queue");
       const [keys, idMap] = await Promise.all([listCacheKeys(), getIdMapSnapshot()]);
       const filteredKeys = keys.filter((k) => k.startsWith(keyPrefix));
       const entries = await Promise.all(filteredKeys.map((k) => getCache<T>(k)));

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-const EXPECTED = "v10";
+const EXPECTED = "v11";
 
 /**
  * Muestra la versión del SW activo. Pensado para debug / confianza — se oculta
