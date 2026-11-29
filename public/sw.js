@@ -9,8 +9,8 @@
 //
 // Privacy: ante logout, la app manda postMessage({type: "purge-user-cache"}).
 
-const ASSETS_CACHE = "databa-assets-v11";
-const HTML_CACHE = "databa-html-v11";
+const ASSETS_CACHE = "databa-assets-v12";
+const HTML_CACHE = "databa-html-v12";
 
 // Seed de "medir sesión temp": una URL que el server renderiza como shell
 // client-only (idéntico para cualquier tempId). Cacheamos ese response una
@@ -184,9 +184,14 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         const cache = await caches.open(HTML_CACHE);
         const key = cacheKey(url, rsc);
-        const cached = await cache.match(key);
 
-        const networkPromise = fetch(req)
+        // NETWORK-FIRST. Online, SIEMPRE traemos el shell/RSC fresco para que
+        // referencie los chunks del build ACTUAL. Con stale-while-revalidate,
+        // tras un deploy el SW servía HTML viejo que pedía chunks de un build
+        // anterior que ya no existen (404) → ChunkLoadError para todos. Offline
+        // (o si el fetch falla), caemos al cache. Los chunks son cache-first
+        // aparte (son inmutables por hash), así que esto no los re-descarga.
+        const fresh = await fetch(req)
           .then((res) => {
             // Solo cachear 2xx. No validamos content-type porque los RSC
             // payloads usan "text/x-component" y los HTML usan "text/html".
@@ -199,14 +204,10 @@ self.addEventListener("fetch", (event) => {
             return res;
           })
           .catch(() => null);
-
-        if (cached) {
-          event.waitUntil(networkPromise);
-          return cached;
-        }
-
-        const fresh = await networkPromise;
         if (fresh) return fresh;
+
+        const cached = await cache.match(key);
+        if (cached) return cached;
 
         // Fallback especial para /sessions/temp-*/measure: la URL concreta
         // nunca fue vista por el server (la generó el cliente al crear
