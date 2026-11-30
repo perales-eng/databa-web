@@ -184,30 +184,34 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         const cache = await caches.open(HTML_CACHE);
         const key = cacheKey(url, rsc);
+        const cached = await cache.match(key);
 
-        // NETWORK-FIRST. Online, SIEMPRE traemos el shell/RSC fresco para que
-        // referencie los chunks del build ACTUAL. Con stale-while-revalidate,
-        // tras un deploy el SW servía HTML viejo que pedía chunks de un build
-        // anterior que ya no existen (404) → ChunkLoadError para todos. Offline
-        // (o si el fetch falla), caemos al cache. Los chunks son cache-first
-        // aparte (son inmutables por hash), así que esto no los re-descarga.
-        const fresh = await fetch(req)
+        // STALE-WHILE-REVALIDATE: servimos el cache AL INSTANTE (rápido, sin
+        // depender de los tiempos de Vercel) y revalidamos en background. Esto
+        // es seguro contra el skew gracias a dos redes aparte: (1) el header
+        // no-store del origin → la revalidación trae HTML fresco sin edge-stale;
+        // (2) el auto-heal del error boundary → si un cache viejo pide un chunk
+        // ya purgado (ChunkLoadError), limpia caches y recarga una vez.
+        const networkPromise = fetch(req)
           .then((res) => {
             // Solo cachear 2xx. No validamos content-type porque los RSC
             // payloads usan "text/x-component" y los HTML usan "text/html".
             if (res.ok) {
               cache.put(key, res.clone()).catch(() => {});
-              // Precalentar la variante hermana para que la navegación dura
-              // offline (recarga/relanzamiento) también funcione.
+              // Precalentar la variante hermana (RSC↔HTML-full) de la página.
               event.waitUntil(warmSibling(cache, url, rsc));
             }
             return res;
           })
           .catch(() => null);
-        if (fresh) return fresh;
 
-        const cached = await cache.match(key);
-        if (cached) return cached;
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached; // instante
+        }
+
+        const fresh = await networkPromise;
+        if (fresh) return fresh;
 
         // Fallback especial para /sessions/temp-*/measure: la URL concreta
         // nunca fue vista por el server (la generó el cliente al crear
