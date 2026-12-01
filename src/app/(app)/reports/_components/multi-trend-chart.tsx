@@ -66,7 +66,10 @@ export function MultiTrendChart({ series, height = 200 }: { series: MultiSeries[
             stroke={COLORS[i % COLORS.length]}
             strokeWidth={2}
             dot={{ r: 2 }}
-            connectNulls
+            // ABA: NO unir a través de datos faltantes. Si un método no tiene
+            // registro en un día que otros sí, la línea se corta ahí (el hueco
+            // indica el dato faltante) en vez de puentearlo.
+            connectNulls={false}
           />
         ))}
       </LineChart>
