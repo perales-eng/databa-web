@@ -32,20 +32,11 @@ export default function GlobalError({
             {error.digest ? ` Código: ${error.digest}` : ""}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {/* DIAGNÓSTICO TEMPORAL: muestra el error real en pantalla para
-              debuggear la PWA (donde no hay consola accesible). Quitar luego. */}
-          <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-2 text-left text-[11px] leading-snug text-muted-foreground">
-            [GlobalError] {String(error?.name ?? "")}: {String(error?.message ?? "")}
-            {error?.digest ? `\ndigest: ${error.digest}` : ""}
-            {error?.stack ? `\n\n${error.stack}` : ""}
-          </pre>
-          <div className="flex gap-2">
-            <Button onClick={reset}>Reintentar</Button>
-            <Link href="/">
-              <Button variant="outline">Volver al inicio</Button>
-            </Link>
-          </div>
+        <CardContent className="flex gap-2">
+          <Button onClick={reset}>Reintentar</Button>
+          <Link href="/">
+            <Button variant="outline">Volver al inicio</Button>
+          </Link>
         </CardContent>
       </Card>
     </div>
