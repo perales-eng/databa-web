@@ -187,7 +187,7 @@ function GeneralTab({
             <CardTitle className="text-base">% éxito · oportunidades</CardTitle>
           </CardHeader>
           <CardContent>
-            <TrendChart data={oppTrend} variant="bar" yLabel="%" />
+            <TrendChart data={oppTrend} variant="line" yLabel="%" />
           </CardContent>
         </Card>
         <Card>
@@ -195,7 +195,7 @@ function GeneralTab({
             <CardTitle className="text-base">% intervalos · muestreo temporal</CardTitle>
           </CardHeader>
           <CardContent>
-            <TrendChart data={tempTrend} variant="bar" yLabel="%" />
+            <TrendChart data={tempTrend} variant="line" yLabel="%" />
           </CardContent>
         </Card>
       </div>
@@ -253,13 +253,13 @@ function StudentTab({
                   {o.length > 0 && (
                     <div>
                       <p className="mb-1 text-xs text-muted-foreground">% éxito · oportunidades</p>
-                      <TrendChart data={trendOpportunity(o)} variant="bar" height={160} yLabel="%" />
+                      <TrendChart data={trendOpportunity(o)} variant="line" height={160} yLabel="%" />
                     </div>
                   )}
                   {t.length > 0 && (
                     <div>
                       <p className="mb-1 text-xs text-muted-foreground">% intervalos · muestreo temporal</p>
-                      <TrendChart data={trendTemporal(t)} variant="bar" height={160} yLabel="%" />
+                      <TrendChart data={trendTemporal(t)} variant="line" height={160} yLabel="%" />
                     </div>
                   )}
                 </>
@@ -330,7 +330,7 @@ function MethodTab({
           <CardContent>
             <TrendChart
               data={trendOpportunity(byOppMethod.get(bm.id) ?? [])}
-              variant="bar"
+              variant="line"
               height={180}
               yLabel="%"
             />
@@ -347,7 +347,7 @@ function MethodTab({
           <CardContent>
             <TrendChart
               data={trendTemporal(byTempMethod.get(bm.id) ?? [])}
-              variant="bar"
+              variant="line"
               height={180}
               yLabel="%"
             />

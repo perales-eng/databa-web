@@ -53,7 +53,7 @@ export function TrendChart({ data, variant = "line", height = 220, yLabel }: Tre
           <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
         ) : (
           <Line
-            type="monotone"
+            type="linear"
             dataKey="value"
             stroke="hsl(var(--primary))"
             strokeWidth={2}

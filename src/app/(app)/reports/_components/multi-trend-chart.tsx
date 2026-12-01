@@ -60,7 +60,7 @@ export function MultiTrendChart({ series, height = 200 }: { series: MultiSeries[
         {series.map((s, i) => (
           <Line
             key={s.key}
-            type="monotone"
+            type="linear"
             dataKey={s.key}
             name={s.label}
             stroke={COLORS[i % COLORS.length]}
