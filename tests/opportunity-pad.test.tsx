@@ -13,6 +13,13 @@ vi.mock("@/server/progress", () => ({
   clearProgress: vi.fn(async () => ({ ok: true })),
 }));
 
+// offline-client arrastra offline-handlers → server actions → auth → next-auth →
+// next/server, que vitest no resuelve. El pad solo usa runOrEnqueue; lo mockeamos
+// como pass-through (ejecuta el run()) para cortar esa cadena de imports.
+vi.mock("@/lib/offline-client", () => ({
+  runOrEnqueue: vi.fn(async (_type: unknown, _payload: unknown, run: () => Promise<unknown>) => run()),
+}));
+
 import { OpportunityPad } from "@/components/measure/opportunity-pad";
 
 const defaultProps = {

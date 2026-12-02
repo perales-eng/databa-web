@@ -242,6 +242,7 @@ model BehaviorMethod {
   progress          MeasurementProgress[]
   opportunityResults     OpportunityResult[]
   temporalSamplingResults TemporalSamplingResult[]
+  phases            Phase[]
 
   @@index([organizationId])
   @@index([studentId])
@@ -429,6 +430,19 @@ model EventSampling {
   @@index([organizationId])
   @@index([studentId])
   @@index([sessionId])
+}
+
+model Phase {
+  id               String         @id @default(cuid())
+  behaviorMethodId String
+  name             String
+  startDate        DateTime
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  behaviorMethod BehaviorMethod @relation(fields: [behaviorMethodId], references: [id], onDelete: Cascade)
+
+  @@index([behaviorMethodId])
 }
 
 /// Estado parcial de una medición en curso. Unifica las 10 *ProgressEntity de Android

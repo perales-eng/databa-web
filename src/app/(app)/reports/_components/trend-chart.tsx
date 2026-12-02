@@ -7,20 +7,23 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import { phaseAnchorDate } from "@/lib/reports/phases";
 
 export type TrendChartProps = {
   data: { date: string; value: number; count: number }[];
   variant?: "line" | "bar";
   height?: number;
   yLabel?: string;
+  phases?: { id: string; name: string; date: string }[];
 };
 
-export function TrendChart({ data, variant = "line", height = 220, yLabel }: TrendChartProps) {
+export function TrendChart({ data, variant = "line", height = 220, yLabel, phases }: TrendChartProps) {
   if (data.length === 0) {
     return (
       <div className="flex h-[180px] items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
@@ -28,6 +31,11 @@ export function TrendChart({ data, variant = "line", height = 220, yLabel }: Tre
       </div>
     );
   }
+
+  const dates = data.map((d) => d.date); // ya vienen ordenadas asc desde las aggregations
+  const phaseLines = (phases ?? [])
+    .map((p) => ({ ...p, anchor: phaseAnchorDate(dates, p.date) }))
+    .filter((p): p is typeof p & { anchor: string } => p.anchor !== null);
 
   const Chart = variant === "bar" ? BarChart : LineChart;
 
@@ -49,6 +57,15 @@ export function TrendChart({ data, variant = "line", height = 220, yLabel }: Tre
           labelStyle={{ fontWeight: 600 }}
           formatter={(v) => (typeof v === "number" ? v.toFixed(2) : String(v))}
         />
+        {phaseLines.map((p) => (
+          <ReferenceLine
+            key={p.id}
+            x={p.anchor}
+            stroke="hsl(var(--muted-foreground))"
+            strokeDasharray="4 4"
+            label={{ value: p.name, position: "top", fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+          />
+        ))}
         {variant === "bar" ? (
           <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
         ) : (
