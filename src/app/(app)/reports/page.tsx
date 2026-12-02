@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { requireOrganization } from "@/lib/auth-helpers";
-import { loadReportData, type ReportFilters } from "@/server/queries-reports";
+import { loadReportData, listPhasesForMethods, type ReportFilters } from "@/server/queries-reports";
 import {
   filterMeasurements,
   filterOpportunities,
@@ -20,6 +20,7 @@ import { ReportFilters as Filters } from "./_components/report-filters";
 import { ReportTabs, type ReportTab } from "./_components/tabs";
 import { TrendChart } from "./_components/trend-chart";
 import { MultiTrendChart } from "./_components/multi-trend-chart";
+import { PhaseManager } from "./_components/phase-manager";
 
 type SearchParams = {
   tab?: string;
@@ -76,6 +77,11 @@ export default async function ReportsPage({
   };
 
   const data = await loadReportData(organization.id, filters);
+
+  const phasesByMethod = await listPhasesForMethods(
+    organization.id,
+    data.behaviorMethods.map((b) => b.id),
+  );
 
   const measurements = filterMeasurements(data.measurements, filters);
   const opportunities = filterOpportunities(data.opportunities, filters);
@@ -140,6 +146,7 @@ export default async function ReportsPage({
           opportunities={opportunities}
           temporal={temporal}
           behaviorMethods={data.behaviorMethods}
+          phasesByMethod={phasesByMethod}
         />
       )}
     </div>
@@ -277,11 +284,13 @@ function MethodTab({
   opportunities,
   temporal,
   behaviorMethods,
+  phasesByMethod,
 }: {
   measurements: Parameters<typeof orgKpis>[0];
   opportunities: Parameters<typeof orgKpis>[1];
   temporal: Parameters<typeof orgKpis>[2];
   behaviorMethods: { id: string; behaviorName: string; methodType: string }[];
+  phasesByMethod: Record<string, { id: string; name: string; date: string }[]>;
 }) {
   const summary = summarizeMeasurementByMethod(measurements);
   const byMethod = groupByMethod(measurements);
@@ -316,6 +325,11 @@ function MethodTab({
               data={trendMeasurement(byMethod.get(s.behaviorMethodId) ?? [])}
               variant="line"
               height={180}
+              phases={phasesByMethod[s.behaviorMethodId] ?? []}
+            />
+            <PhaseManager
+              behaviorMethodId={s.behaviorMethodId}
+              phases={phasesByMethod[s.behaviorMethodId] ?? []}
             />
           </CardContent>
         </Card>
@@ -333,7 +347,9 @@ function MethodTab({
               variant="line"
               height={180}
               yLabel="%"
+              phases={phasesByMethod[bm.id] ?? []}
             />
+            <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
           </CardContent>
         </Card>
       ))}
@@ -350,7 +366,9 @@ function MethodTab({
               variant="line"
               height={180}
               yLabel="%"
+              phases={phasesByMethod[bm.id] ?? []}
             />
+            <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
           </CardContent>
         </Card>
       ))}
