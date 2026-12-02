@@ -19,6 +19,7 @@ export function PhaseManager({
   phases: Phase[];
 }) {
   const router = useRouter();
+  const listId = `phase-suggestions-${behaviorMethodId}`;
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
   const [date, setDate] = React.useState("");
@@ -74,13 +75,13 @@ export function PhaseManager({
       {open && (
         <div className="mt-2 flex flex-wrap items-end gap-2">
           <Input
-            list="phase-suggestions"
+            list={listId}
             placeholder="Fase (ej. Intervención)"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="h-8 w-48"
           />
-          <datalist id="phase-suggestions">
+          <datalist id={listId}>
             {SUGGESTIONS.map((s) => (
               <option key={s} value={s} />
             ))}
