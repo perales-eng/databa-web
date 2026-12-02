@@ -128,3 +128,27 @@ export async function loadReportData(
     behaviorMethods,
   };
 }
+
+export type PhaseDTO = { id: string; name: string; date: string };
+
+/**
+ * Fases de los métodos dados, agrupadas por behaviorMethodId. `date` es
+ * YYYY-MM-DD (UTC) para comparar con las fechas agregadas de los charts.
+ */
+export async function listPhasesForMethods(
+  organizationId: string,
+  methodIds: string[],
+): Promise<Record<string, PhaseDTO[]>> {
+  if (methodIds.length === 0) return {};
+  const rows = await db.phase.findMany({
+    where: { behaviorMethodId: { in: methodIds }, behaviorMethod: { organizationId } },
+    orderBy: { startDate: "asc" },
+    select: { id: true, name: true, startDate: true, behaviorMethodId: true },
+  });
+  const out: Record<string, PhaseDTO[]> = {};
+  for (const r of rows) {
+    const date = r.startDate.toISOString().slice(0, 10);
+    (out[r.behaviorMethodId] ??= []).push({ id: r.id, name: r.name, date });
+  }
+  return out;
+}
