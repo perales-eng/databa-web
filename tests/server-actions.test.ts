@@ -116,6 +116,7 @@ describe("acceptInvitation", () => {
       role: "ADMIN",
       acceptedAt: null,
       expiresAt: new Date(Date.now() + 86400000),
+      organization: { memberships: [] },
     });
     mockDb.membership.findFirst.mockResolvedValueOnce(null);
 
@@ -137,6 +138,7 @@ describe("acceptInvitation", () => {
       role: "THERAPIST",
       acceptedAt: null,
       expiresAt: new Date(Date.now() + 86400000),
+      organization: { memberships: [] },
     });
     mockDb.membership.findFirst.mockResolvedValueOnce({ id: "mem-existing" });
 
