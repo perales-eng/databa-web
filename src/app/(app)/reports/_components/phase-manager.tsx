@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createPhase, deletePhase } from "@/server/phases";
+import { mutate } from "@/lib/offline-client";
 
 type Phase = { id: string; name: string; date: string };
 
@@ -18,7 +18,6 @@ export function PhaseManager({
   behaviorMethodId: string;
   phases: Phase[];
 }) {
-  const router = useRouter();
   const listId = `phase-suggestions-${behaviorMethodId}`;
   const [open, setOpen] = React.useState(false);
   const [name, setName] = React.useState("");
@@ -29,7 +28,11 @@ export function PhaseManager({
   async function add() {
     setPending(true);
     setError(null);
-    const res = await createPhase({ behaviorMethodId, name, startDate: date });
+    // mutate() dispara QUEUE_SYNCED_EVENT al tener éxito → SyncRefresh purga el
+    // HTML cache del SW y hace router.refresh(), así la fase nueva aparece sin
+    // tener que salir y volver. Un router.refresh() pelado traía la versión
+    // stale del cache del SW (stale-while-revalidate).
+    const res = await mutate(() => createPhase({ behaviorMethodId, name, startDate: date }));
     setPending(false);
     if (!res.ok) {
       setError(res.error);
@@ -38,12 +41,10 @@ export function PhaseManager({
     setName("");
     setDate("");
     setOpen(false);
-    router.refresh();
   }
 
   async function remove(id: string) {
-    await deletePhase(id);
-    router.refresh();
+    await mutate(() => deletePhase(id));
   }
 
   return (

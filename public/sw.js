@@ -9,8 +9,8 @@
 //
 // Privacy: ante logout, la app manda postMessage({type: "purge-user-cache"}).
 
-const ASSETS_CACHE = "databa-assets-v12";
-const HTML_CACHE = "databa-html-v12";
+const ASSETS_CACHE = "databa-assets-v13";
+const HTML_CACHE = "databa-html-v13";
 
 // Seed de "medir sesión temp": una URL que el server renderiza como shell
 // client-only (idéntico para cualquier tempId). Cacheamos ese response una
@@ -94,8 +94,15 @@ function isFullNavigation(req) {
  * Esta URL es puramente una clave interna del cache — el browser nunca la ve.
  */
 function cacheKey(url, isRsc) {
-  const suffix = isRsc ? "?__sw_rsc=1" : "";
-  return new Request(url.origin + url.pathname + suffix);
+  // Incluir el QUERY STRING (ej. /reports?tab=method) — es parte de la identidad
+  // de la página. Sin esto, todas las variantes de ?tab / filtros colisionaban en
+  // UNA sola entrada de cache y el SW servía contenido de otra pestaña / stale
+  // (las pestañas no cambiaban). El hash (#...) ya lo descarta el constructor de
+  // Request(), así que no choca con el sufijo __sw_rsc.
+  const base = url.origin + url.pathname + url.search;
+  const sep = url.search ? "&" : "?";
+  const suffix = isRsc ? `${sep}__sw_rsc=1` : "";
+  return new Request(base + suffix);
 }
 
 /**
@@ -118,7 +125,7 @@ async function warmSibling(cache, url, servedRsc) {
   const siblingKey = cacheKey(url, siblingIsRsc);
   if (await cache.match(siblingKey)) return; // ya cacheada
   try {
-    const res = await fetch(url.origin + url.pathname, {
+    const res = await fetch(url.origin + url.pathname + url.search, {
       credentials: "same-origin",
       headers: siblingIsRsc ? { rsc: "1" } : {},
     });
