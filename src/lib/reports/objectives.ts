@@ -21,3 +21,27 @@ export function evaluateMastery(
   const met = n > 0 && streak >= n;
   return { met, streak, metAtDate: met ? points[points.length - 1].date : null };
 }
+
+export type ObjectiveState = "pending" | "active" | "mastered";
+
+/**
+ * Deriva el estado de cada objetivo (sin almacenarlo). Dominado = masteredAt set.
+ * En "parallel" todos los no-dominados están activos. En "sequential" solo el de
+ * menor `order` no-dominado está activo; el resto pendiente. Ordena por `order`.
+ */
+export function deriveObjectiveStates<T extends { order: number; masteredAt: string | null }>(
+  objectives: T[],
+  mode: "sequential" | "parallel",
+): (T & { state: ObjectiveState })[] {
+  const sorted = [...objectives].sort((a, b) => a.order - b.order);
+  let activeAssigned = false;
+  return sorted.map((o) => {
+    if (o.masteredAt) return { ...o, state: "mastered" as const };
+    if (mode === "parallel") return { ...o, state: "active" as const };
+    if (!activeAssigned) {
+      activeAssigned = true;
+      return { ...o, state: "active" as const };
+    }
+    return { ...o, state: "pending" as const };
+  });
+}

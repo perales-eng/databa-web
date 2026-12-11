@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { evaluateMastery } from "@/lib/reports/objectives";
+import { deriveObjectiveStates } from "@/lib/reports/objectives";
 
 const pts = (vals: number[]) => vals.map((v, i) => ({ date: `2026-05-0${i + 1}`, value: v }));
 
@@ -24,5 +25,27 @@ describe("evaluateMastery", () => {
   });
   it("vacío → no met", () => {
     expect(evaluateMastery([], "GTE", 80, 3)).toEqual({ met: false, streak: 0, metAtDate: null });
+  });
+});
+
+const obj = (id: string, order: number, masteredAt: string | null) => ({ id, order, masteredAt });
+
+describe("deriveObjectiveStates", () => {
+  it("paralelo: no-dominados activos, dominados mastered", () => {
+    const r = deriveObjectiveStates([obj("a", 0, null), obj("b", 1, "2026-05-01")], "parallel");
+    expect(r.map((o) => o.state)).toEqual(["active", "mastered"]);
+  });
+  it("secuencial: solo el primer no-dominado activo, resto pendiente", () => {
+    const r = deriveObjectiveStates([obj("a", 0, null), obj("b", 1, null), obj("c", 2, null)], "sequential");
+    expect(r.map((o) => o.state)).toEqual(["active", "pending", "pending"]);
+  });
+  it("secuencial: salta los dominados y activa el siguiente no-dominado", () => {
+    const r = deriveObjectiveStates([obj("a", 0, "2026-05-01"), obj("b", 1, null), obj("c", 2, null)], "sequential");
+    expect(r.map((o) => o.state)).toEqual(["mastered", "active", "pending"]);
+  });
+  it("ordena por `order` antes de derivar", () => {
+    const r = deriveObjectiveStates([obj("b", 1, null), obj("a", 0, null)], "sequential");
+    expect(r.map((o) => o.id)).toEqual(["a", "b"]);
+    expect(r.map((o) => o.state)).toEqual(["active", "pending"]);
   });
 });
