@@ -152,3 +152,43 @@ export async function listPhasesForMethods(
   }
   return out;
 }
+
+export type ObjectiveDTO = {
+  id: string; name: string; description: string | null;
+  direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number;
+  order: number; masteredAt: string | null; // YYYY-MM-DD
+};
+
+/**
+ * Por cada método dado (de la org): su modo y sus objetivos (order asc).
+ * masteredAt se normaliza a YYYY-MM-DD para comparar con las fechas agregadas.
+ */
+export async function listObjectivesForMethods(
+  organizationId: string,
+  methodIds: string[],
+): Promise<Record<string, { mode: "sequential" | "parallel"; objectives: ObjectiveDTO[] }>> {
+  if (methodIds.length === 0) return {};
+  const methods = await db.behaviorMethod.findMany({
+    where: { id: { in: methodIds }, organizationId },
+    select: {
+      id: true,
+      objectivesMode: true,
+      objectives: {
+        orderBy: { order: "asc" },
+        select: { id: true, name: true, description: true, direction: true, targetValue: true, consecutiveSessions: true, order: true, masteredAt: true },
+      },
+    },
+  });
+  const out: Record<string, { mode: "sequential" | "parallel"; objectives: ObjectiveDTO[] }> = {};
+  for (const m of methods) {
+    out[m.id] = {
+      mode: m.objectivesMode === "sequential" ? "sequential" : "parallel",
+      objectives: m.objectives.map((o) => ({
+        id: o.id, name: o.name, description: o.description,
+        direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions,
+        order: o.order, masteredAt: o.masteredAt ? o.masteredAt.toISOString().slice(0, 10) : null,
+      })),
+    };
+  }
+  return out;
+}
