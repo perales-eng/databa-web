@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { requireOrganization } from "@/lib/auth-helpers";
-import { loadReportData, listPhasesForMethods, listObjectivesForMethods, type ReportFilters } from "@/server/queries-reports";
+import { loadReportData, listPhasesForMethods, listObjectivesForMethods, listGoalMembership, listGoalsForStudent, listObjectivesForStudent, type ReportFilters, type GoalDTO } from "@/server/queries-reports";
 import {
   filterMeasurements,
   filterOpportunities,
@@ -17,12 +17,13 @@ import {
   trendTemporal,
 } from "@/lib/reports/aggregations";
 import { ReportFilters as Filters } from "./_components/report-filters";
+import { GoalSummary } from "./_components/goal-summary";
 import { ReportTabs, type ReportTab } from "./_components/tabs";
 import { TrendChart } from "./_components/trend-chart";
 import { MultiTrendChart } from "./_components/multi-trend-chart";
 import { PhaseManager } from "./_components/phase-manager";
 import { ObjectiveProgress } from "./_components/objective-progress";
-import { deriveObjectiveStates } from "@/lib/reports/objectives";
+import { deriveObjectiveStates, deriveStudentObjectiveStates } from "@/lib/reports/objectives";
 
 type SearchParams = {
   tab?: string;
@@ -90,6 +91,63 @@ export default async function ReportsPage({
     data.behaviorMethods.map((b) => b.id),
   );
 
+  // Collect distinct goalIds across all methods' objectives.
+  const goalIds = Array.from(
+    new Set(
+      Object.values(objectivesByMethod).flatMap((od) =>
+        od.objectives.map((o) => o.goalId).filter((x): x is string => x != null),
+      ),
+    ),
+  );
+  const goalMembership = await listGoalMembership(organization.id, goalIds);
+  const goalModes: Record<string, "sequential" | "parallel"> = Object.fromEntries(
+    Object.entries(goalMembership).map(([gid, m]) => [gid, m.mode]),
+  );
+  // Derive state for every STO belonging to a goal (using COMPLETE membership, not just the
+  // filtered methods — so the state is correct even if some methods are filtered out).
+  const goalStateById = new Map<string, "pending" | "active" | "mastered">();
+  for (const [gid, m] of Object.entries(goalMembership)) {
+    const derived = deriveStudentObjectiveStates(
+      m.objectives.map((o) => ({
+        id: o.id,
+        behaviorMethodId: "",
+        goalId: gid,
+        order: 0,
+        goalOrder: o.goalOrder,
+        masteredAt: o.masteredAt,
+      })),
+      {},
+      goalModes,
+    );
+    for (const d of derived) goalStateById.set(d.id, d.state);
+  }
+
+  // Precompute states per method: goal-attached STOs use goalStateById, loose ones derive per method.
+  type StateObj = { id: string; name: string; description: string | null; direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number; order: number; masteredAt: string | null; goalId: string | null; goalName: string | null; state: "pending" | "active" | "mastered" };
+  const statesByMethod: Record<string, StateObj[]> = {};
+  for (const [mid, od] of Object.entries(objectivesByMethod)) {
+    const loose = od.objectives.filter((o) => o.goalId == null);
+    const looseStates = deriveObjectiveStates(loose, od.mode);
+    const looseById = new Map(looseStates.map((s) => [s.id, s.state]));
+    statesByMethod[mid] = od.objectives.map((o) => ({
+      ...o,
+      state: o.goalId != null
+        ? (goalStateById.get(o.id) ?? "active" as const)
+        : (looseById.get(o.id) ?? "active" as const),
+    }));
+  }
+
+  // Load student goals/objectives only when a single student is filtered.
+  const studentGoals: GoalDTO[] = filters.studentId
+    ? await listGoalsForStudent(organization.id, filters.studentId)
+    : [];
+  const studentObjs = filters.studentId
+    ? await listObjectivesForStudent(organization.id, filters.studentId)
+    : [];
+  const masteredByObjectiveId: Record<string, string | null> = Object.fromEntries(
+    studentObjs.map((o) => [o.id, o.masteredAt]),
+  );
+
   const measurements = filterMeasurements(data.measurements, filters);
   const opportunities = filterOpportunities(data.opportunities, filters);
   const temporal = filterTemporal(data.temporal, filters);
@@ -146,6 +204,8 @@ export default async function ReportsPage({
           opportunities={opportunities}
           temporal={temporal}
           students={data.students}
+          studentGoals={studentGoals}
+          masteredByObjectiveId={masteredByObjectiveId}
         />
       ) : (
         <MethodTab
@@ -155,6 +215,7 @@ export default async function ReportsPage({
           behaviorMethods={data.behaviorMethods}
           phasesByMethod={phasesByMethod}
           objectivesByMethod={objectivesByMethod}
+          statesByMethod={statesByMethod}
         />
       )}
     </div>
@@ -223,11 +284,15 @@ function StudentTab({
   opportunities,
   temporal,
   students,
+  studentGoals,
+  masteredByObjectiveId,
 }: {
   measurements: Parameters<typeof orgKpis>[0];
   opportunities: Parameters<typeof orgKpis>[1];
   temporal: Parameters<typeof orgKpis>[2];
   students: { id: string; name: string }[];
+  studentGoals: GoalDTO[];
+  masteredByObjectiveId: Record<string, string | null>;
 }) {
   const byMeasurement = groupByStudent(measurements);
   const byOpp = groupByStudent(opportunities);
@@ -243,6 +308,7 @@ function StudentTab({
 
   return (
     <div className="space-y-4">
+      <GoalSummary goals={studentGoals} masteredByObjectiveId={masteredByObjectiveId} />
       {activeStudents.map((s) => {
         const m = byMeasurement.get(s.id) ?? [];
         const o = byOpp.get(s.id) ?? [];
@@ -294,6 +360,7 @@ function MethodTab({
   behaviorMethods,
   phasesByMethod,
   objectivesByMethod,
+  statesByMethod,
 }: {
   measurements: Parameters<typeof orgKpis>[0];
   opportunities: Parameters<typeof orgKpis>[1];
@@ -303,7 +370,9 @@ function MethodTab({
   objectivesByMethod: Record<string, { mode: "sequential" | "parallel"; objectives: {
     id: string; name: string; description: string | null; direction: "GTE" | "LTE";
     targetValue: number; consecutiveSessions: number; order: number; masteredAt: string | null;
+    goalId: string | null; goalName: string | null;
   }[] }>;
+  statesByMethod: Record<string, { id: string; name: string; description: string | null; direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number; order: number; masteredAt: string | null; goalId: string | null; goalName: string | null; state: "pending" | "active" | "mastered" }[]>;
 }) {
   const summary = summarizeMeasurementByMethod(measurements);
   const byMethod = groupByMethod(measurements);
@@ -335,8 +404,7 @@ function MethodTab({
           </CardHeader>
           <CardContent>
             {(() => {
-              const od = objectivesByMethod[s.behaviorMethodId] ?? { mode: "parallel" as const, objectives: [] };
-              const states = deriveObjectiveStates(od.objectives, od.mode);
+              const states = statesByMethod[s.behaviorMethodId] ?? [];
               const pts = trendMeasurement(byMethod.get(s.behaviorMethodId) ?? []);
               return (
                 <>
@@ -349,7 +417,7 @@ function MethodTab({
                   />
                   <PhaseManager behaviorMethodId={s.behaviorMethodId} phases={phasesByMethod[s.behaviorMethodId] ?? []} />
                   <ObjectiveProgress
-                    objectives={states.map((o) => ({ id: o.id, name: o.name, direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, state: o.state, masteredAt: o.masteredAt }))}
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, state: o.state, masteredAt: o.masteredAt, goalName: o.goalName }))}
                     points={pts.map((p) => ({ date: p.date, value: p.value }))}
                   />
                 </>
@@ -367,8 +435,7 @@ function MethodTab({
           </CardHeader>
           <CardContent>
             {(() => {
-              const od = objectivesByMethod[bm.id] ?? { mode: "parallel" as const, objectives: [] };
-              const states = deriveObjectiveStates(od.objectives, od.mode);
+              const states = statesByMethod[bm.id] ?? [];
               const pts = trendOpportunity(byOppMethod.get(bm.id) ?? []);
               return (
                 <>
@@ -382,7 +449,7 @@ function MethodTab({
                   />
                   <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
                   <ObjectiveProgress
-                    objectives={states.map((o) => ({ id: o.id, name: o.name, direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, state: o.state, masteredAt: o.masteredAt }))}
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, state: o.state, masteredAt: o.masteredAt, goalName: o.goalName }))}
                     points={pts.map((p) => ({ date: p.date, value: p.value }))}
                   />
                 </>
@@ -400,8 +467,7 @@ function MethodTab({
           </CardHeader>
           <CardContent>
             {(() => {
-              const od = objectivesByMethod[bm.id] ?? { mode: "parallel" as const, objectives: [] };
-              const states = deriveObjectiveStates(od.objectives, od.mode);
+              const states = statesByMethod[bm.id] ?? [];
               const pts = trendTemporal(byTempMethod.get(bm.id) ?? []);
               return (
                 <>
@@ -415,7 +481,7 @@ function MethodTab({
                   />
                   <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
                   <ObjectiveProgress
-                    objectives={states.map((o) => ({ id: o.id, name: o.name, direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, state: o.state, masteredAt: o.masteredAt }))}
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, state: o.state, masteredAt: o.masteredAt, goalName: o.goalName }))}
                     points={pts.map((p) => ({ date: p.date, value: p.value }))}
                   />
                 </>

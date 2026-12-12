@@ -45,3 +45,62 @@ export function deriveObjectiveStates<T extends { order: number; masteredAt: str
     return { ...o, state: "pending" as const };
   });
 }
+
+/**
+ * Deriva el estado de TODOS los STOs de un estudiante respetando el override del
+ * LTG: los que tienen goalId se derivan por LTG (goalModes[goalId], ordenando por
+ * goalOrder); los sueltos por método (methodModes[mid], ordenando por order, igual
+ * que A). Reusa deriveObjectiveStates. Preserva el `order` original de cada STO.
+ */
+export function deriveStudentObjectiveStates<
+  T extends {
+    id: string; behaviorMethodId: string; goalId: string | null;
+    order: number; goalOrder: number; masteredAt: string | null;
+  },
+>(
+  objectives: T[],
+  methodModes: Record<string, "sequential" | "parallel">,
+  goalModes: Record<string, "sequential" | "parallel">,
+): (T & { state: ObjectiveState })[] {
+  const result: (T & { state: ObjectiveState })[] = [];
+
+  const looseByMethod = new Map<string, T[]>();
+  for (const o of objectives) {
+    if (o.goalId != null) continue;
+    const arr = looseByMethod.get(o.behaviorMethodId) ?? [];
+    arr.push(o);
+    looseByMethod.set(o.behaviorMethodId, arr);
+  }
+  for (const [mid, group] of looseByMethod) {
+    result.push(...deriveObjectiveStates(group, methodModes[mid] ?? "parallel"));
+  }
+
+  const byGoal = new Map<string, T[]>();
+  for (const o of objectives) {
+    if (o.goalId == null) continue;
+    const arr = byGoal.get(o.goalId) ?? [];
+    arr.push(o);
+    byGoal.set(o.goalId, arr);
+  }
+  for (const [gid, group] of byGoal) {
+    const remapped = group.map((o) => ({ ...o, order: o.goalOrder }));
+    const derived = deriveObjectiveStates(remapped, goalModes[gid] ?? "parallel");
+    for (const d of derived) {
+      const orig = group.find((g) => g.id === d.id)!;
+      result.push({ ...d, order: orig.order });
+    }
+  }
+
+  return result;
+}
+
+/** Progreso de un LTG a partir de sus STOs y el masteredAt del propio goal. */
+export function goalProgress(
+  objectives: { masteredAt: string | null }[],
+  goalMasteredAt: string | null,
+): { total: number; mastered: number; allMastered: boolean; suggestMastered: boolean } {
+  const total = objectives.length;
+  const mastered = objectives.filter((o) => o.masteredAt != null).length;
+  const allMastered = total > 0 && mastered === total;
+  return { total, mastered, allMastered, suggestMastered: allMastered && !goalMasteredAt };
+}

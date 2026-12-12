@@ -8,6 +8,7 @@ import { evaluateMastery } from "@/lib/reports/objectives";
 type Obj = {
   id: string; name: string; direction: "GTE" | "LTE"; targetValue: number;
   consecutiveSessions: number; state: "pending" | "active" | "mastered"; masteredAt: string | null;
+  goalName?: string | null;
 };
 
 export function ObjectiveProgress({
@@ -28,7 +29,9 @@ export function ObjectiveProgress({
         return (
           <div key={o.id} className="flex items-center gap-2">
             <span className="flex-1">
-              {o.name}: {o.direction === "GTE" ? "≥" : "≤"} {o.targetValue} · {Math.min(streak, o.consecutiveSessions)}/{o.consecutiveSessions} sesiones
+              {o.name}
+              {o.goalName ? <span className="ml-1 rounded bg-muted px-1 text-[10px] text-muted-foreground">LTG: {o.goalName}</span> : null}
+              : {o.direction === "GTE" ? "≥" : "≤"} {o.targetValue} · {Math.min(streak, o.consecutiveSessions)}/{o.consecutiveSessions} sesiones
             </span>
             {met && metAtDate && (
               <button
@@ -43,7 +46,11 @@ export function ObjectiveProgress({
         );
       })}
       {mastered.map((o) => (
-        <div key={o.id} className="text-muted-foreground">✓ {o.name} · dominado {o.masteredAt}</div>
+        <div key={o.id} className="text-muted-foreground">
+          ✓ {o.name}
+          {o.goalName ? <span className="ml-1 rounded bg-muted px-1 text-[10px]">LTG: {o.goalName}</span> : null}
+          {" "}· dominado {o.masteredAt}
+        </div>
       ))}
     </div>
   );
