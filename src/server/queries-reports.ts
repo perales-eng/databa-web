@@ -157,6 +157,7 @@ export type ObjectiveDTO = {
   id: string; name: string; description: string | null;
   direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number;
   order: number; masteredAt: string | null; // YYYY-MM-DD
+  goalId: string | null; goalName: string | null;
 };
 
 /**
@@ -175,7 +176,7 @@ export async function listObjectivesForMethods(
       objectivesMode: true,
       objectives: {
         orderBy: { order: "asc" },
-        select: { id: true, name: true, description: true, direction: true, targetValue: true, consecutiveSessions: true, order: true, masteredAt: true },
+        select: { id: true, name: true, description: true, direction: true, targetValue: true, consecutiveSessions: true, order: true, masteredAt: true, goalId: true, goal: { select: { name: true } } },
       },
     },
   });
@@ -187,7 +188,94 @@ export async function listObjectivesForMethods(
         id: o.id, name: o.name, description: o.description,
         direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions,
         order: o.order, masteredAt: o.masteredAt ? o.masteredAt.toISOString().slice(0, 10) : null,
+        goalId: o.goalId, goalName: o.goal?.name ?? null,
       })),
+    };
+  }
+  return out;
+}
+
+export type GoalDTO = {
+  id: string; name: string; description: string | null;
+  targetDate: string | null; mode: "sequential" | "parallel";
+  order: number; masteredAt: string | null; // fechas YYYY-MM-DD
+  objectiveIds: string[]; // STOs asignados, ordenados por goalOrder asc
+};
+
+/** LTGs de un estudiante (de la org), ordenados; cada uno con los ids de sus STOs. */
+export async function listGoalsForStudent(
+  organizationId: string,
+  studentId: string,
+): Promise<GoalDTO[]> {
+  const goals = await db.goal.findMany({
+    where: { studentId, student: { organizationId } },
+    orderBy: { order: "asc" },
+    select: {
+      id: true, name: true, description: true, targetDate: true, mode: true, order: true, masteredAt: true,
+      objectives: { orderBy: { goalOrder: "asc" }, select: { id: true } },
+    },
+  });
+  return goals.map((g) => ({
+    id: g.id, name: g.name, description: g.description,
+    targetDate: g.targetDate ? g.targetDate.toISOString().slice(0, 10) : null,
+    mode: g.mode === "sequential" ? "sequential" : "parallel",
+    order: g.order,
+    masteredAt: g.masteredAt ? g.masteredAt.toISOString().slice(0, 10) : null,
+    objectiveIds: g.objectives.map((o) => o.id),
+  }));
+}
+
+export type StudentObjectiveDTO = ObjectiveDTO & {
+  behaviorMethodId: string; behaviorName: string; methodType: string;
+  goalId: string | null; goalOrder: number;
+};
+
+/** Todos los STOs del estudiante (de la org), etiquetados con su conducta/método. */
+export async function listObjectivesForStudent(
+  organizationId: string,
+  studentId: string,
+): Promise<StudentObjectiveDTO[]> {
+  const objs = await db.objective.findMany({
+    where: { behaviorMethod: { studentId, organizationId, deletedAt: null } },
+    orderBy: [{ behaviorMethodId: "asc" }, { order: "asc" }],
+    select: {
+      id: true, name: true, description: true, direction: true, targetValue: true,
+      consecutiveSessions: true, order: true, masteredAt: true, goalId: true, goalOrder: true,
+      behaviorMethod: { select: { id: true, behaviorName: true, methodType: true } },
+    },
+  });
+  return objs.map((o) => ({
+    id: o.id, name: o.name, description: o.description, direction: o.direction,
+    targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, order: o.order,
+    masteredAt: o.masteredAt ? o.masteredAt.toISOString().slice(0, 10) : null,
+    goalId: o.goalId, goalOrder: o.goalOrder,
+    behaviorMethodId: o.behaviorMethod.id, behaviorName: o.behaviorMethod.behaviorName,
+    methodType: o.behaviorMethod.methodType,
+    goalName: null,
+  }));
+}
+
+/**
+ * Por cada goalId: su modo y TODOS sus STOs (id, goalOrder, masteredAt). Se usa para
+ * derivar el estado goal-first en Reportes sin depender de qué métodos estén filtrados.
+ */
+export async function listGoalMembership(
+  organizationId: string,
+  goalIds: string[],
+): Promise<Record<string, { mode: "sequential" | "parallel"; objectives: { id: string; goalOrder: number; masteredAt: string | null }[] }>> {
+  if (goalIds.length === 0) return {};
+  const goals = await db.goal.findMany({
+    where: { id: { in: goalIds }, student: { organizationId } },
+    select: {
+      id: true, mode: true,
+      objectives: { orderBy: { goalOrder: "asc" }, select: { id: true, goalOrder: true, masteredAt: true } },
+    },
+  });
+  const out: Record<string, { mode: "sequential" | "parallel"; objectives: { id: string; goalOrder: number; masteredAt: string | null }[] }> = {};
+  for (const g of goals) {
+    out[g.id] = {
+      mode: g.mode === "sequential" ? "sequential" : "parallel",
+      objectives: g.objectives.map((o) => ({ id: o.id, goalOrder: o.goalOrder, masteredAt: o.masteredAt ? o.masteredAt.toISOString().slice(0, 10) : null })),
     };
   }
   return out;
