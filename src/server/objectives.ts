@@ -103,8 +103,12 @@ export async function setObjectivesMode(behaviorMethodId: string, mode: "sequent
   return { ok: true };
 }
 
+const orderedIdsSchema = z.array(z.string().min(1)).min(1);
+
 export async function reorderObjectives(behaviorMethodId: string, orderedIds: string[]): Promise<ObjOkResult> {
   const { organization } = await requireOrganization();
+  const parsed = orderedIdsSchema.safeParse(orderedIds);
+  if (!parsed.success) return { ok: false, error: "Orden inválido" };
   if (!(await ownsMethod(organization.id, behaviorMethodId))) return { ok: false, error: "Método no encontrado" };
   await db.$transaction(
     orderedIds.map((id, i) =>
