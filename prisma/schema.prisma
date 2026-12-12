@@ -243,6 +243,8 @@ model BehaviorMethod {
   opportunityResults     OpportunityResult[]
   temporalSamplingResults TemporalSamplingResult[]
   phases            Phase[]
+  objectives        Objective[]
+  objectivesMode    String                @default("parallel") // "sequential" | "parallel"
 
   @@index([organizationId])
   @@index([studentId])
@@ -430,6 +432,30 @@ model EventSampling {
   @@index([organizationId])
   @@index([studentId])
   @@index([sessionId])
+}
+
+enum ObjectiveDirection {
+  GTE
+  LTE
+}
+
+model Objective {
+  id                  String             @id @default(cuid())
+  behaviorMethodId    String
+  goalId              String?            // gancho para B (en A siempre null)
+  name                String
+  description         String?
+  direction           ObjectiveDirection
+  targetValue         Float
+  consecutiveSessions Int                @default(3)
+  order               Int                @default(0)
+  masteredAt          DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  behaviorMethod BehaviorMethod @relation(fields: [behaviorMethodId], references: [id], onDelete: Cascade)
+
+  @@index([behaviorMethodId])
 }
 
 model Phase {

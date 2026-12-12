@@ -21,9 +21,13 @@ export type TrendChartProps = {
   height?: number;
   yLabel?: string;
   phases?: { id: string; name: string; date: string }[];
+  objectives?: {
+    id: string; name: string; targetValue: number;
+    state: "pending" | "active" | "mastered"; masteredAt: string | null;
+  }[];
 };
 
-export function TrendChart({ data, variant = "line", height = 220, yLabel, phases }: TrendChartProps) {
+export function TrendChart({ data, variant = "line", height = 220, yLabel, phases, objectives }: TrendChartProps) {
   if (data.length === 0) {
     return (
       <div className="flex h-[180px] items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">
@@ -36,6 +40,13 @@ export function TrendChart({ data, variant = "line", height = 220, yLabel, phase
   const phaseLines = (phases ?? [])
     .map((p) => ({ ...p, anchor: phaseAnchorDate(dates, p.date) }))
     .filter((p): p is typeof p & { anchor: string } => p.anchor !== null);
+
+  const objList = objectives ?? [];
+  const targetLines = objList.filter((o) => o.state === "active");
+  const masteredLines = objList
+    .filter((o) => o.state === "mastered" && o.masteredAt)
+    .map((o) => ({ ...o, anchor: phaseAnchorDate(dates, o.masteredAt as string) }))
+    .filter((o): o is typeof o & { anchor: string } => o.anchor !== null);
 
   const Chart = variant === "bar" ? BarChart : LineChart;
 
@@ -64,6 +75,24 @@ export function TrendChart({ data, variant = "line", height = 220, yLabel, phase
             stroke="hsl(var(--muted-foreground))"
             strokeDasharray="4 4"
             label={{ value: p.name, position: "top", fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+          />
+        ))}
+        {targetLines.map((o) => (
+          <ReferenceLine
+            key={`t-${o.id}`}
+            y={o.targetValue}
+            stroke="hsl(var(--primary))"
+            strokeDasharray="2 4"
+            label={{ value: `meta: ${o.targetValue}`, position: "right", fontSize: 9, fill: "hsl(var(--primary))" }}
+          />
+        ))}
+        {masteredLines.map((o) => (
+          <ReferenceLine
+            key={`m-${o.id}`}
+            x={o.anchor}
+            stroke="hsl(var(--primary))"
+            strokeDasharray="4 4"
+            label={{ value: `✓ ${o.name}`, position: "top", fontSize: 10, fill: "hsl(var(--primary))" }}
           />
         ))}
         {variant === "bar" ? (

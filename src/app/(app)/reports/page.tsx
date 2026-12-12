@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { requireOrganization } from "@/lib/auth-helpers";
-import { loadReportData, listPhasesForMethods, type ReportFilters } from "@/server/queries-reports";
+import { loadReportData, listPhasesForMethods, listObjectivesForMethods, type ReportFilters } from "@/server/queries-reports";
 import {
   filterMeasurements,
   filterOpportunities,
@@ -21,6 +21,8 @@ import { ReportTabs, type ReportTab } from "./_components/tabs";
 import { TrendChart } from "./_components/trend-chart";
 import { MultiTrendChart } from "./_components/multi-trend-chart";
 import { PhaseManager } from "./_components/phase-manager";
+import { ObjectiveProgress } from "./_components/objective-progress";
+import { deriveObjectiveStates } from "@/lib/reports/objectives";
 
 type SearchParams = {
   tab?: string;
@@ -79,6 +81,11 @@ export default async function ReportsPage({
   const data = await loadReportData(organization.id, filters);
 
   const phasesByMethod = await listPhasesForMethods(
+    organization.id,
+    data.behaviorMethods.map((b) => b.id),
+  );
+
+  const objectivesByMethod = await listObjectivesForMethods(
     organization.id,
     data.behaviorMethods.map((b) => b.id),
   );
@@ -147,6 +154,7 @@ export default async function ReportsPage({
           temporal={temporal}
           behaviorMethods={data.behaviorMethods}
           phasesByMethod={phasesByMethod}
+          objectivesByMethod={objectivesByMethod}
         />
       )}
     </div>
@@ -285,12 +293,17 @@ function MethodTab({
   temporal,
   behaviorMethods,
   phasesByMethod,
+  objectivesByMethod,
 }: {
   measurements: Parameters<typeof orgKpis>[0];
   opportunities: Parameters<typeof orgKpis>[1];
   temporal: Parameters<typeof orgKpis>[2];
   behaviorMethods: { id: string; behaviorName: string; methodType: string }[];
   phasesByMethod: Record<string, { id: string; name: string; date: string }[]>;
+  objectivesByMethod: Record<string, { mode: "sequential" | "parallel"; objectives: {
+    id: string; name: string; description: string | null; direction: "GTE" | "LTE";
+    targetValue: number; consecutiveSessions: number; order: number; masteredAt: string | null;
+  }[] }>;
 }) {
   const summary = summarizeMeasurementByMethod(measurements);
   const byMethod = groupByMethod(measurements);
@@ -321,16 +334,27 @@ function MethodTab({
             </p>
           </CardHeader>
           <CardContent>
-            <TrendChart
-              data={trendMeasurement(byMethod.get(s.behaviorMethodId) ?? [])}
-              variant="line"
-              height={180}
-              phases={phasesByMethod[s.behaviorMethodId] ?? []}
-            />
-            <PhaseManager
-              behaviorMethodId={s.behaviorMethodId}
-              phases={phasesByMethod[s.behaviorMethodId] ?? []}
-            />
+            {(() => {
+              const od = objectivesByMethod[s.behaviorMethodId] ?? { mode: "parallel" as const, objectives: [] };
+              const states = deriveObjectiveStates(od.objectives, od.mode);
+              const pts = trendMeasurement(byMethod.get(s.behaviorMethodId) ?? []);
+              return (
+                <>
+                  <TrendChart
+                    data={pts}
+                    variant="line"
+                    height={180}
+                    phases={phasesByMethod[s.behaviorMethodId] ?? []}
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, targetValue: o.targetValue, state: o.state, masteredAt: o.masteredAt }))}
+                  />
+                  <PhaseManager behaviorMethodId={s.behaviorMethodId} phases={phasesByMethod[s.behaviorMethodId] ?? []} />
+                  <ObjectiveProgress
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, state: o.state, masteredAt: o.masteredAt }))}
+                    points={pts.map((p) => ({ date: p.date, value: p.value }))}
+                  />
+                </>
+              );
+            })()}
           </CardContent>
         </Card>
       ))}
@@ -342,14 +366,28 @@ function MethodTab({
             <p className="text-xs text-muted-foreground">Oportunidades · % éxito</p>
           </CardHeader>
           <CardContent>
-            <TrendChart
-              data={trendOpportunity(byOppMethod.get(bm.id) ?? [])}
-              variant="line"
-              height={180}
-              yLabel="%"
-              phases={phasesByMethod[bm.id] ?? []}
-            />
-            <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
+            {(() => {
+              const od = objectivesByMethod[bm.id] ?? { mode: "parallel" as const, objectives: [] };
+              const states = deriveObjectiveStates(od.objectives, od.mode);
+              const pts = trendOpportunity(byOppMethod.get(bm.id) ?? []);
+              return (
+                <>
+                  <TrendChart
+                    data={pts}
+                    variant="line"
+                    height={180}
+                    yLabel="%"
+                    phases={phasesByMethod[bm.id] ?? []}
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, targetValue: o.targetValue, state: o.state, masteredAt: o.masteredAt }))}
+                  />
+                  <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
+                  <ObjectiveProgress
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, state: o.state, masteredAt: o.masteredAt }))}
+                    points={pts.map((p) => ({ date: p.date, value: p.value }))}
+                  />
+                </>
+              );
+            })()}
           </CardContent>
         </Card>
       ))}
@@ -361,14 +399,28 @@ function MethodTab({
             <p className="text-xs text-muted-foreground">Muestreo temporal · % intervalos</p>
           </CardHeader>
           <CardContent>
-            <TrendChart
-              data={trendTemporal(byTempMethod.get(bm.id) ?? [])}
-              variant="line"
-              height={180}
-              yLabel="%"
-              phases={phasesByMethod[bm.id] ?? []}
-            />
-            <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
+            {(() => {
+              const od = objectivesByMethod[bm.id] ?? { mode: "parallel" as const, objectives: [] };
+              const states = deriveObjectiveStates(od.objectives, od.mode);
+              const pts = trendTemporal(byTempMethod.get(bm.id) ?? []);
+              return (
+                <>
+                  <TrendChart
+                    data={pts}
+                    variant="line"
+                    height={180}
+                    yLabel="%"
+                    phases={phasesByMethod[bm.id] ?? []}
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, targetValue: o.targetValue, state: o.state, masteredAt: o.masteredAt }))}
+                  />
+                  <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
+                  <ObjectiveProgress
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, state: o.state, masteredAt: o.masteredAt }))}
+                    points={pts.map((p) => ({ date: p.date, value: p.value }))}
+                  />
+                </>
+              );
+            })()}
           </CardContent>
         </Card>
       ))}
