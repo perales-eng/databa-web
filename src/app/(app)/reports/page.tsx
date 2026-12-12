@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { requireOrganization } from "@/lib/auth-helpers";
-import { loadReportData, listPhasesForMethods, listObjectivesForMethods, listGoalMembership, type ReportFilters } from "@/server/queries-reports";
+import { loadReportData, listPhasesForMethods, listObjectivesForMethods, listGoalMembership, listGoalsForStudent, listObjectivesForStudent, type ReportFilters, type GoalDTO } from "@/server/queries-reports";
 import {
   filterMeasurements,
   filterOpportunities,
@@ -17,6 +17,7 @@ import {
   trendTemporal,
 } from "@/lib/reports/aggregations";
 import { ReportFilters as Filters } from "./_components/report-filters";
+import { GoalSummary } from "./_components/goal-summary";
 import { ReportTabs, type ReportTab } from "./_components/tabs";
 import { TrendChart } from "./_components/trend-chart";
 import { MultiTrendChart } from "./_components/multi-trend-chart";
@@ -136,6 +137,17 @@ export default async function ReportsPage({
     }));
   }
 
+  // Load student goals/objectives only when a single student is filtered.
+  const studentGoals: GoalDTO[] = filters.studentId
+    ? await listGoalsForStudent(organization.id, filters.studentId)
+    : [];
+  const studentObjs = filters.studentId
+    ? await listObjectivesForStudent(organization.id, filters.studentId)
+    : [];
+  const masteredByObjectiveId: Record<string, string | null> = Object.fromEntries(
+    studentObjs.map((o) => [o.id, o.masteredAt]),
+  );
+
   const measurements = filterMeasurements(data.measurements, filters);
   const opportunities = filterOpportunities(data.opportunities, filters);
   const temporal = filterTemporal(data.temporal, filters);
@@ -192,6 +204,8 @@ export default async function ReportsPage({
           opportunities={opportunities}
           temporal={temporal}
           students={data.students}
+          studentGoals={studentGoals}
+          masteredByObjectiveId={masteredByObjectiveId}
         />
       ) : (
         <MethodTab
@@ -270,11 +284,15 @@ function StudentTab({
   opportunities,
   temporal,
   students,
+  studentGoals,
+  masteredByObjectiveId,
 }: {
   measurements: Parameters<typeof orgKpis>[0];
   opportunities: Parameters<typeof orgKpis>[1];
   temporal: Parameters<typeof orgKpis>[2];
   students: { id: string; name: string }[];
+  studentGoals: GoalDTO[];
+  masteredByObjectiveId: Record<string, string | null>;
 }) {
   const byMeasurement = groupByStudent(measurements);
   const byOpp = groupByStudent(opportunities);
@@ -290,6 +308,7 @@ function StudentTab({
 
   return (
     <div className="space-y-4">
+      <GoalSummary goals={studentGoals} masteredByObjectiveId={masteredByObjectiveId} />
       {activeStudents.map((s) => {
         const m = byMeasurement.get(s.id) ?? [];
         const o = byOpp.get(s.id) ?? [];
