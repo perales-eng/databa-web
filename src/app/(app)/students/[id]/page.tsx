@@ -5,6 +5,8 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { requireOrganization } from "@/lib/auth-helpers";
 import { getStudent } from "@/server/queries";
+import { listGoalsForStudent, listObjectivesForStudent } from "@/server/queries-reports";
+import { GoalManager } from "./_components/goal-manager";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +28,11 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const student = await getStudent(organization.id, id);
   if (!student) notFound();
+
+  const [goals, studentObjectives] = await Promise.all([
+    listGoalsForStudent(organization.id, student.id),
+    listObjectivesForStudent(organization.id, student.id),
+  ]);
 
   return (
     <div>
@@ -175,6 +182,16 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
           </CardContent>
         </Card>
       </div>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="text-base">Objetivos de largo plazo</CardTitle>
+          <CardDescription>Metas que agrupan objetivos de corto plazo de distintas conductas.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <GoalManager studentId={student.id} goals={goals} objectives={studentObjectives} />
+        </CardContent>
+      </Card>
     </div>
   );
 }
