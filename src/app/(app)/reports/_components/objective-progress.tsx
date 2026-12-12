@@ -46,7 +46,11 @@ export function ObjectiveProgress({
         );
       })}
       {mastered.map((o) => (
-        <div key={o.id} className="text-muted-foreground">✓ {o.name} · dominado {o.masteredAt}</div>
+        <div key={o.id} className="text-muted-foreground">
+          ✓ {o.name}
+          {o.goalName ? <span className="ml-1 rounded bg-muted px-1 text-[10px]">LTG: {o.goalName}</span> : null}
+          {" "}· dominado {o.masteredAt}
+        </div>
       ))}
     </div>
   );

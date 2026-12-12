@@ -9,7 +9,7 @@ import { deriveStudentObjectiveStates, goalProgress, type ObjectiveState } from 
 import type { GoalDTO, StudentObjectiveDTO } from "@/server/queries-reports";
 import {
   createGoal, updateGoal, deleteGoal, setGoalMode, reorderGoals,
-  assignObjectiveToGoal, unassignObjective, markGoalMastered,
+  assignObjectiveToGoal, unassignObjective, reorderGoalObjectives, markGoalMastered,
 } from "@/server/goals";
 
 type Mode = "sequential" | "parallel";
@@ -91,23 +91,45 @@ export function GoalManager({
               )}
             </div>
 
-            {/* Asignar/desasignar STOs del estudiante */}
-            <ul className="mt-2 space-y-1">
-              {objectives.map((o) => {
-                const inThisGoal = o.goalId === g.id;
-                const inOther = o.goalId != null && o.goalId !== g.id;
-                return (
+            {/* STOs asignados (orden del LTG; ↑↓ controla la secuencia en modo secuencial) */}
+            {members.length > 0 && (
+              <ul className="mt-2 space-y-1">
+                {members.map((o, mi) => (
                   <li key={o.id} className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={inThisGoal} disabled={inOther || pending}
-                      onChange={() => run(() => inThisGoal ? unassignObjective(o.id) : assignObjectiveToGoal(o.id, g.id))} />
-                    <span className={inOther ? "text-muted-foreground line-through" : ""}>
-                      {o.behaviorName} · {o.name}
-                      {inThisGoal ? ` · ${stateById.get(o.id) ?? ""}` : ""}
+                    <button type="button" aria-label="Subir STO" disabled={mi === 0 || pending} className="disabled:opacity-30"
+                      onClick={() => run(() => reorderGoalObjectives(g.id, move(members.map((m) => m.id), mi, -1)))}><ArrowUp className="h-3.5 w-3.5" /></button>
+                    <button type="button" aria-label="Bajar STO" disabled={mi === members.length - 1 || pending} className="disabled:opacity-30"
+                      onClick={() => run(() => reorderGoalObjectives(g.id, move(members.map((m) => m.id), mi, 1)))}><ArrowDown className="h-3.5 w-3.5" /></button>
+                    <span className="flex-1">
+                      {o.behaviorName} · {o.name} · {stateById.get(o.id) ?? ""}
                     </span>
+                    <button type="button" aria-label={`Quitar ${o.name}`} disabled={pending} className="text-muted-foreground hover:text-destructive"
+                      onClick={() => run(() => unassignObjective(o.id))}><Trash2 className="h-3.5 w-3.5" /></button>
                   </li>
-                );
-              })}
-            </ul>
+                ))}
+              </ul>
+            )}
+
+            {/* STOs disponibles del estudiante para agregar al LTG */}
+            {(() => {
+              const available = objectives.filter((o) => o.goalId == null);
+              const inOtherGoals = objectives.filter((o) => o.goalId != null && o.goalId !== g.id);
+              if (available.length === 0 && inOtherGoals.length === 0) return null;
+              return (
+                <div className="mt-2 space-y-1 border-t pt-2">
+                  {available.map((o) => (
+                    <div key={o.id} className="flex items-center gap-2 text-sm">
+                      <Button variant="outline" size="sm" className="h-6" disabled={pending}
+                        onClick={() => run(() => assignObjectiveToGoal(o.id, g.id))}><Plus className="h-3 w-3" /> Agregar</Button>
+                      <span>{o.behaviorName} · {o.name}</span>
+                    </div>
+                  ))}
+                  {inOtherGoals.map((o) => (
+                    <p key={o.id} className="text-xs text-muted-foreground line-through">{o.behaviorName} · {o.name} (en otro LTG)</p>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
         );
       })}
