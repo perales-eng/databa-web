@@ -5,6 +5,8 @@ import { requireOrganization } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BehaviorMethodForm } from "@/components/behaviors/behavior-method-form";
+import { listObjectivesForMethods } from "@/server/queries-reports";
+import { ObjectiveManager } from "@/app/(app)/reports/_components/objective-manager";
 
 export default async function EditBehaviorMethodPage({
   params,
@@ -23,6 +25,8 @@ export default async function EditBehaviorMethodPage({
     where: { id: bmId, studentId: id, organizationId: organization.id, deletedAt: null },
   });
   if (!bm) notFound();
+
+  const objData = (await listObjectivesForMethods(organization.id, [bm.id]))[bm.id] ?? { mode: "parallel" as const, objectives: [] };
 
   const catalog = await db.behavior.findMany({
     where: { organizationId: organization.id, deletedAt: null },
@@ -56,6 +60,15 @@ export default async function EditBehaviorMethodPage({
               config: bm.config,
             }}
           />
+        </CardContent>
+      </Card>
+      <Card className="mt-4">
+        <CardHeader>
+          <CardTitle className="text-base">Objetivos</CardTitle>
+          <CardDescription>Metas de corto plazo con criterio de dominio.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ObjectiveManager behaviorMethodId={bm.id} objectives={objData.objectives} mode={objData.mode} />
         </CardContent>
       </Card>
     </div>
