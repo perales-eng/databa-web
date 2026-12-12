@@ -153,20 +153,25 @@ export async function updateBehaviorMethod(
 ): Promise<BehaviorMethodFormResult> {
   const { organization } = await requireOrganization();
 
+  const existing = await db.behaviorMethod.findFirst({
+    where: { id, organizationId: organization.id, deletedAt: null },
+  });
+  if (!existing) return { ok: false, error: "Método no encontrado" };
+
+  // El tipo de método es inmutable tras la creación y su <select> se renderiza
+  // `disabled`, por lo que el navegador NO lo incluye en el FormData (un control
+  // deshabilitado no se envía). Antes esto hacía fallar la validación del enum y
+  // la edición nunca guardaba. Tomamos el methodType del registro existente
+  // (fuente de verdad), lo que arregla el guardado y respeta la inmutabilidad.
   const base = baseSchema.safeParse({
     behaviorName: formData.get("behaviorName"),
-    methodType: formData.get("methodType"),
+    methodType: existing.methodType,
     description: formData.get("description"),
     functionTypes: formData.get("functionTypes"),
   });
   if (!base.success) {
     return { ok: false, error: base.error.issues[0]?.message ?? "Datos inválidos" };
   }
-
-  const existing = await db.behaviorMethod.findFirst({
-    where: { id, organizationId: organization.id, deletedAt: null },
-  });
-  if (!existing) return { ok: false, error: "Método no encontrado" };
 
   const rawConfig = extractConfig(base.data.methodType, formData);
   const configResult = parseConfig(base.data.methodType, rawConfig);
