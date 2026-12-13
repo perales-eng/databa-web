@@ -88,7 +88,7 @@ export function AuthShell({
             © {new Date().getFullYear()} datABA
           </span>
           <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/55">
-            Buenos Aires · Argentina
+            Madrid · España
           </span>
         </div>
       </footer>

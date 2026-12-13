@@ -97,7 +97,7 @@ export default async function DashboardPage() {
       />
       <header className="mb-10">
         <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink/55">
-          Inicio · {new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" })}
+          Inicio · {new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}
         </span>
         <h1 className="mt-3 font-display text-[clamp(2.2rem,4.2vw,3.4rem)] font-light leading-[1] tracking-[-0.02em]">
           Hola, <span className="italic text-teal-deep">{user.name?.split(" ")[0] ?? "terapeuta"}.</span>

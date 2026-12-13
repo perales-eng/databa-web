@@ -77,7 +77,7 @@ export default function LandingPage() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#14A69A] opacity-70" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#14A69A]" />
               </span>
-              Hecho por terapeutas ABA · Argentina
+              Hecho por terapeutas ABA · España
             </div>
 
             <h1 className="mt-7 [font-family:var(--font-fraunces)] text-[clamp(2.6rem,6.2vw,5.4rem)] font-light leading-[0.98] tracking-[-0.025em] [font-variation-settings:'opsz'_144,'SOFT'_30]">
@@ -329,7 +329,7 @@ export default function LandingPage() {
             </span>
           </div>
           <div className="[font-family:var(--font-jetbrains-mono)] text-[11px] uppercase tracking-[0.22em] text-[#101418]/55">
-            Buenos Aires · Argentina
+            Madrid · España
           </div>
         </div>
       </footer>
