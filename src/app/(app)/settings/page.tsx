@@ -132,7 +132,7 @@ export default async function SettingsPage() {
             <div>
               <CardTitle>Catálogo de conductas</CardTitle>
               <CardDescription>
-                {behaviorCount} {behaviorCount === 1 ? "conducta registrada" : "conductas registradas"}. Reusables al configurar métodos de medición.
+                {behaviorCount} {behaviorCount === 1 ? "conducta registrada" : "conductas registradas"}. Reusables al configurar programas.
               </CardDescription>
             </div>
             <Link href="/settings/behaviors">

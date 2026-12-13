@@ -44,7 +44,7 @@ export default async function EditBehaviorMethodPage({
       </Link>
       <Card>
         <CardHeader>
-          <CardTitle>Editar método de medición</CardTitle>
+          <CardTitle>Editar programa</CardTitle>
           <CardDescription>{student.name}</CardDescription>
         </CardHeader>
         <CardContent>

@@ -207,10 +207,10 @@ export function MeasureShell({ sessionId, studentId, studentName, behaviorMethod
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
         <p className="text-muted-foreground">
-          Este estudiante no tiene métodos de medición configurados.
+          Este estudiante no tiene programas configurados.
         </p>
         <a href={`/students/${studentId}/behaviors/new`} className="text-sm text-primary underline">
-          Agregar método de medición
+          Agregar programa
         </a>
       </div>
     );

@@ -34,7 +34,7 @@ export default async function BehaviorCatalogPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Catálogo de conductas</h1>
         <p className="text-sm text-muted-foreground">
-          Las conductas que vayas registrando acá quedan disponibles como sugerencia al configurar métodos de medición.
+          Las conductas que vayas registrando acá quedan disponibles como sugerencia al configurar programas.
         </p>
       </div>
 
@@ -58,7 +58,7 @@ export default async function BehaviorCatalogPage() {
         <CardContent>
           {enriched.length === 0 ? (
             <p className="rounded-md border border-dashed py-8 text-center text-sm text-muted-foreground">
-              Todavía no hay conductas. Agregá la primera arriba, o se crearán automáticamente al configurar métodos.
+              Todavía no hay conductas. Agregá la primera arriba, o se crearán automáticamente al configurar programas.
             </p>
           ) : (
             <ul className="divide-y rounded-md border">

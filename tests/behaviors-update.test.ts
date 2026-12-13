@@ -64,7 +64,7 @@ describe("updateBehaviorMethod", () => {
     const fd = new FormData();
     fd.set("behaviorName", "Conducta X");
     const result = await updateBehaviorMethod("bm-x", "student-1", fd);
-    expect(result).toEqual({ ok: false, error: "Método no encontrado" });
+    expect(result).toEqual({ ok: false, error: "Programa no encontrado" });
     expect(mockDb.behaviorMethod.update).not.toHaveBeenCalled();
   });
 });

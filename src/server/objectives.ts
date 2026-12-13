@@ -37,7 +37,7 @@ export async function createObjective(input: {
   const { organization } = await requireOrganization();
   const parsed = bodySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos" };
-  if (!(await ownsMethod(organization.id, input.behaviorMethodId))) return { ok: false, error: "Método no encontrado" };
+  if (!(await ownsMethod(organization.id, input.behaviorMethodId))) return { ok: false, error: "Programa no encontrado" };
 
   const max = await db.objective.aggregate({ where: { behaviorMethodId: input.behaviorMethodId }, _max: { order: true } });
   const obj = await db.objective.create({
@@ -97,7 +97,7 @@ export async function markObjectiveMastered(id: string, masteredDate: string): P
 export async function setObjectivesMode(behaviorMethodId: string, mode: "sequential" | "parallel"): Promise<ObjOkResult> {
   const { organization } = await requireOrganization();
   if (mode !== "sequential" && mode !== "parallel") return { ok: false, error: "Modo inválido" };
-  if (!(await ownsMethod(organization.id, behaviorMethodId))) return { ok: false, error: "Método no encontrado" };
+  if (!(await ownsMethod(organization.id, behaviorMethodId))) return { ok: false, error: "Programa no encontrado" };
   await db.behaviorMethod.update({ where: { id: behaviorMethodId }, data: { objectivesMode: mode } });
   revalidatePath("/reports");
   return { ok: true };
@@ -109,7 +109,7 @@ export async function reorderObjectives(behaviorMethodId: string, orderedIds: st
   const { organization } = await requireOrganization();
   const parsed = orderedIdsSchema.safeParse(orderedIds);
   if (!parsed.success) return { ok: false, error: "Orden inválido" };
-  if (!(await ownsMethod(organization.id, behaviorMethodId))) return { ok: false, error: "Método no encontrado" };
+  if (!(await ownsMethod(organization.id, behaviorMethodId))) return { ok: false, error: "Programa no encontrado" };
   await db.$transaction(
     orderedIds.map((id, i) =>
       db.objective.updateMany({ where: { id, behaviorMethodId }, data: { order: i } }),

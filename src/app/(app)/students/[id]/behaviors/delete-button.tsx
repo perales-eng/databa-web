@@ -19,12 +19,12 @@ export function DeleteBehaviorMethodButton({
   const [loading, setLoading] = React.useState(false);
 
   async function handleDelete() {
-    if (!confirm(`¿Eliminar el método "${behaviorName}"? Esta acción no se puede deshacer.`)) return;
+    if (!confirm(`¿Eliminar el programa "${behaviorName}"? Esta acción no se puede deshacer.`)) return;
     setLoading(true);
     try {
       await mutate(() => deleteBehaviorMethod(id, studentId));
     } catch {
-      toast.error("Error al eliminar el método");
+      toast.error("Error al eliminar el programa");
       setLoading(false);
     }
   }

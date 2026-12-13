@@ -30,7 +30,7 @@ async function verifySessionAndMethod(
     }),
   ]);
   if (!session) return { ok: false as const, error: "Sesión no encontrada" };
-  if (!bm) return { ok: false as const, error: "Método no encontrado" };
+  if (!bm) return { ok: false as const, error: "Programa no encontrado" };
   return { ok: true as const, session, bm };
 }
 

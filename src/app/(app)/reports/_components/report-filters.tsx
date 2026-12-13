@@ -76,7 +76,7 @@ export function ReportFilters({ students, behaviorMethods, csvHref, pdfHrefBase 
           </select>
         </div>
         <div className="space-y-1">
-          <Label htmlFor="behaviorMethodId" className="text-xs">Método / conducta</Label>
+          <Label htmlFor="behaviorMethodId" className="text-xs">Programa / conducta</Label>
           <select
             id="behaviorMethodId"
             value={behaviorMethodId}

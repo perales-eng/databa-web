@@ -128,7 +128,7 @@ export function StudentReport(props: StudentReportProps) {
               <Text style={styles.kpiValue}>{kpis.totalTemporal}</Text>
             </View>
             <View style={styles.kpi}>
-              <Text style={styles.kpiLabel}>Métodos activos</Text>
+              <Text style={styles.kpiLabel}>Programas activos</Text>
               <Text style={styles.kpiValue}>{kpis.uniqueMethods}</Text>
             </View>
             <View style={styles.kpi}>
@@ -151,7 +151,7 @@ export function StudentReport(props: StudentReportProps) {
               <View style={styles.tableRow}>
                 <Text style={styles.th}>Fecha</Text>
                 <Text style={styles.th}>Conducta</Text>
-                <Text style={styles.th}>Método</Text>
+                <Text style={styles.th}>Tipo</Text>
                 <Text style={styles.th}>Valor</Text>
                 <Text style={styles.th}>Unidad</Text>
               </View>

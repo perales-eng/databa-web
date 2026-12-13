@@ -88,7 +88,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
 
       <div className="mb-6 grid gap-4 sm:grid-cols-4">
         <StatCard label="Sesiones" value={student._count.therapySessions} />
-        <StatCard label="Métodos" value={student._count.behaviorMethods} />
+        <StatCard label="Programas" value={student._count.behaviorMethods} />
         <StatCard label="ABC" value={student._count.abcRecords} />
         <StatCard label="Anecdóticos" value={student._count.anecdotalRecords} />
       </div>
@@ -147,7 +147,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
-              <CardTitle>Métodos de medición</CardTitle>
+              <CardTitle>Programas</CardTitle>
               <CardDescription>Conductas a medir para este estudiante</CardDescription>
             </div>
             <Link href={`/students/${student.id}/behaviors/new`}>
@@ -158,7 +158,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
           </CardHeader>
           <CardContent>
             {student.behaviorMethods.length === 0 ? (
-              <EmptyState icon={Activity} text="Sin métodos configurados" />
+              <EmptyState icon={Activity} text="Sin programas configurados" />
             ) : (
               <ul className="divide-y">
                 {student.behaviorMethods.map((m) => (

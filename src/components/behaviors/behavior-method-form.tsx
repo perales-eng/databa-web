@@ -294,7 +294,7 @@ function MethodConfigFields({
     case "ABC":
       return (
         <p className="text-sm text-muted-foreground">
-          Este método no requiere configuración adicional. Los campos se registran directamente en cada sesión.
+          Este tipo de medición no requiere configuración adicional. Los campos se registran directamente en cada sesión.
         </p>
       );
   }
@@ -323,7 +323,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
       setError(result.error);
       return;
     }
-    toast.success(initial ? "Método actualizado" : "Método creado");
+    toast.success(initial ? "Programa actualizado" : "Programa creado");
     router.push(`/students/${studentId}`);
     router.refresh();
   }
@@ -359,7 +359,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="methodType">Método de medición *</Label>
+        <Label htmlFor="methodType">Tipo de medición *</Label>
         <Select
           id="methodType"
           name="methodType"
@@ -375,7 +375,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
         </Select>
         {initial && (
           <p className="text-xs text-muted-foreground">
-            El tipo de método no se puede cambiar después de creado.
+            El tipo de medición no se puede cambiar después de creado.
           </p>
         )}
       </div>
@@ -385,7 +385,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description">Descripción / notas del método</Label>
+        <Label htmlFor="description">Descripción / notas del programa</Label>
         <Textarea
           id="description"
           name="description"
@@ -417,7 +417,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
           Cancelar
         </Button>
         <Button type="submit" disabled={loading}>
-          {loading ? "Guardando…" : initial ? "Guardar cambios" : "Crear método"}
+          {loading ? "Guardando…" : initial ? "Guardar cambios" : "Crear programa"}
         </Button>
       </div>
     </form>

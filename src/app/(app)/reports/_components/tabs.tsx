@@ -5,7 +5,7 @@ export type ReportTab = "general" | "student" | "method";
 const TABS: { key: ReportTab; label: string }[] = [
   { key: "general", label: "General" },
   { key: "student", label: "Por estudiante" },
-  { key: "method", label: "Por método" },
+  { key: "method", label: "Por programa" },
 ];
 
 export function ReportTabs({ current, params }: { current: ReportTab; params: URLSearchParams }) {
