@@ -118,7 +118,9 @@ export async function inviteMember(
   const inviteUrl = `${appBaseUrl()}/invite/${token}`;
   const { subject, html, text } = invitationEmail({
     organizationName: organization.name,
-    inviterName: me.name ?? me.email,
+    // Si el que invita no tiene nombre configurado, usamos el nombre de la
+    // organización (más presentable que el email crudo).
+    inviterName: me.name ?? organization.name,
     inviteUrl,
     role: inviteeRole,
   });

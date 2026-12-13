@@ -56,7 +56,13 @@ export function invitationEmail(args: {
   const { organizationName, inviterName, inviteUrl, role } = args;
   const roleLabel = role === "OWNER" ? "Propietario" : role === "ADMIN" ? "Administrador" : "Terapeuta";
 
-  const subject = `${inviterName} te invitó a ${organizationName} en datABA`;
+  // Si quien invita es la propia organización (sin nombre personal configurado),
+  // evitamos repetir el nombre de la org dos veces en el texto.
+  const fromOrg = inviterName === organizationName;
+
+  const subject = fromOrg
+    ? `${organizationName} te invitó a datABA`
+    : `${inviterName} te invitó a ${organizationName} en datABA`;
 
   const html = `<!DOCTYPE html>
 <html lang="es">
@@ -69,9 +75,9 @@ export function invitationEmail(args: {
     <div style="padding:28px;">
       <p style="margin:0 0 14px;font-size:16px;">Hola,</p>
       <p style="margin:0 0 14px;font-size:14px;line-height:1.55;">
-        <strong>${escapeHtml(inviterName)}</strong> te invitó a unirte a
-        <strong>${escapeHtml(organizationName)}</strong> en datABA como
-        <strong>${roleLabel}</strong>.
+        ${fromOrg
+          ? `<strong>${escapeHtml(organizationName)}</strong> te invitó a unirte a su equipo en datABA como <strong>${roleLabel}</strong>.`
+          : `<strong>${escapeHtml(inviterName)}</strong> te invitó a unirte a <strong>${escapeHtml(organizationName)}</strong> en datABA como <strong>${roleLabel}</strong>.`}
       </p>
       <p style="margin:0 0 22px;font-size:14px;line-height:1.55;color:#64748b;">
         datABA es una plataforma para registrar y analizar datos conductuales ABA.
@@ -95,7 +101,9 @@ export function invitationEmail(args: {
 </body>
 </html>`;
 
-  const text = `${inviterName} te invitó a ${organizationName} en datABA como ${roleLabel}.
+  const text = `${fromOrg
+    ? `${organizationName} te invitó a unirte a su equipo en datABA como ${roleLabel}.`
+    : `${inviterName} te invitó a ${organizationName} en datABA como ${roleLabel}.`}
 
 Aceptá la invitación en este link:
 ${inviteUrl}
