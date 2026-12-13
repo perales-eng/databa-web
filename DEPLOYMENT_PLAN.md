@@ -77,7 +77,7 @@ Ambos planes son **incrementales**: arrancás con A y migrás piezas a B cuando 
 | Vercel function timeout 10 s | PDFs grandes (>50 estudiantes) podrían cortar | No es problema hoy (PDFs son <50 KB) |
 | Resend: 100 emails/día | Hasta 100 invitaciones por día | Casi nunca para una clínica chica |
 | Sin SLA, sin soporte | Si Vercel cae, vos esperás como todos | Aceptable para MVP |
-| Sin región específica | Latencia variable según usuarios | Aceptable para España/Europa en Vercel global |
+| Sin región específica | Latencia variable según usuarios | Aceptable para LatAm en Vercel global |
 
 ### Costo total Plan A
 
