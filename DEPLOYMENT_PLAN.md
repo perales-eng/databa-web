@@ -77,7 +77,7 @@ Ambos planes son **incrementales**: arrancás con A y migrás piezas a B cuando 
 | Vercel function timeout 10 s | PDFs grandes (>50 estudiantes) podrían cortar | No es problema hoy (PDFs son <50 KB) |
 | Resend: 100 emails/día | Hasta 100 invitaciones por día | Casi nunca para una clínica chica |
 | Sin SLA, sin soporte | Si Vercel cae, vos esperás como todos | Aceptable para MVP |
-| Sin región específica | Latencia variable según usuarios | Aceptable para Argentina/LatAm en Vercel global |
+| Sin región específica | Latencia variable según usuarios | Aceptable para España/Europa en Vercel global |
 
 ### Costo total Plan A
 
@@ -115,7 +115,7 @@ Ambos planes son **incrementales**: arrancás con A y migrás piezas a B cuando 
 - [ ] **13.1. 2FA opcional** (`@simplewebauthn/server` o TOTP via `otpauth`). Para roles OWNER/ADMIN como mínimo.
 - [ ] **13.2. SSO Google/Microsoft** vía NextAuth providers oficiales. Una clínica que viene con Google Workspace lo pide día 1.
 - [ ] **13.3. Audit log**: tabla `AuditEvent` (actor, action, entity, before/after, ip, ua, timestamp) + helper para grabar desde server actions clave (login, invite, change role, delete student/session).
-- [ ] **13.4. Página `/account/export-my-data`**: dump JSON de todo lo que el usuario "produjo" para cumplir GDPR/Ley 25.326 (Argentina).
+- [ ] **13.4. Página `/account/export-my-data`**: dump JSON de todo lo que el usuario "produjo" para cumplir RGPD/LOPDGDD (España).
 - [ ] **13.5. Botón `/account/delete`**: soft-delete del usuario y purge programado a 30 días.
 - [ ] **13.6. Política de retención** documentada en `/legal/privacy`.
 

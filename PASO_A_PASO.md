@@ -73,7 +73,7 @@ Neon es donde van a vivir los datos (estudiantes, sesiones, mediciones). Tiene u
 3. En el formulario inicial:
    - **Project name**: `databa`
    - **Postgres version**: dejá lo default
-   - **Region**: elegí **"AWS South America (São Paulo)"** si vas a usar la app desde Argentina/LatAm (más rápido).
+   - **Region**: elegí **"AWS Europe (Frankfurt)"** (o la región europea más cercana) si vas a usar la app desde España/Europa (más rápido).
 4. Clic en **"Create project"**.
 
 ### 2.1. Copiar la "connection string"
