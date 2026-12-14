@@ -29,6 +29,8 @@ type Initial = {
   behaviorName: string;
   methodType: MeasurementMethodType;
   description: string | null;
+  baseline: string | null;
+  intensity: string | null;
   functionTypes: unknown;
   config: unknown;
 };
@@ -394,6 +396,29 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
           maxLength={500}
           placeholder="Topografía, criterios de observación, etc."
         />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor="baseline">Línea base</Label>
+          <Input
+            id="baseline"
+            name="baseline"
+            defaultValue={initial?.baseline ?? ""}
+            maxLength={200}
+            placeholder="Ej: 8-10 incidentes / sesión"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="intensity">Nivel de intensidad</Label>
+          <Input
+            id="intensity"
+            name="intensity"
+            defaultValue={initial?.intensity ?? ""}
+            maxLength={200}
+            placeholder="Ej: Nivel 3 (&gt;10 min)"
+          />
+        </div>
       </div>
 
       <div className="space-y-2">

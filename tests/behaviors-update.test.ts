@@ -59,6 +59,60 @@ describe("updateBehaviorMethod", () => {
     );
   });
 
+  it("persiste baseline e intensity (valores clínicos por programa)", async () => {
+    mockDb.behaviorMethod.findFirst.mockResolvedValueOnce({
+      id: "bm-1",
+      organizationId: "org-1",
+      methodType: "FREQUENCY",
+      deletedAt: null,
+    });
+    mockDb.behaviorMethod.update.mockResolvedValueOnce({ id: "bm-1" });
+
+    const fd = new FormData();
+    fd.set("behaviorName", "Conducta X");
+    fd.set("saveFrequency", "true");
+    fd.set("saveTotalOccurrences", "true");
+    fd.set("saveIRT", "false");
+    fd.set("baseline", "8-10 incidentes / sesión");
+    fd.set("intensity", "Nivel 3 (>10 min)");
+
+    const result = await updateBehaviorMethod("bm-1", "student-1", fd);
+
+    expect(result).toEqual({ ok: true, id: "bm-1" });
+    expect(mockDb.behaviorMethod.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          baseline: "8-10 incidentes / sesión",
+          intensity: "Nivel 3 (>10 min)",
+        }),
+      }),
+    );
+  });
+
+  it("baseline/intensity ausentes se guardan como null", async () => {
+    mockDb.behaviorMethod.findFirst.mockResolvedValueOnce({
+      id: "bm-1",
+      organizationId: "org-1",
+      methodType: "FREQUENCY",
+      deletedAt: null,
+    });
+    mockDb.behaviorMethod.update.mockResolvedValueOnce({ id: "bm-1" });
+
+    const fd = new FormData();
+    fd.set("behaviorName", "Conducta X");
+    fd.set("saveFrequency", "true");
+    fd.set("saveTotalOccurrences", "true");
+    fd.set("saveIRT", "false");
+
+    await updateBehaviorMethod("bm-1", "student-1", fd);
+
+    expect(mockDb.behaviorMethod.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ baseline: null, intensity: null }),
+      }),
+    );
+  });
+
   it("rechaza si el método no existe o no es de la organización", async () => {
     mockDb.behaviorMethod.findFirst.mockResolvedValueOnce(null);
     const fd = new FormData();
