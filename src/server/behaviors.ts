@@ -24,6 +24,8 @@ const baseSchema = z.object({
   behaviorName: z.string().min(1, "El nombre de la conducta es requerido").max(100),
   methodType: z.enum(METHOD_TYPES as [MethodType, ...MethodType[]]),
   description: z.string().max(500).optional().or(z.literal("")),
+  baseline: z.string().max(200).optional().or(z.literal("")),
+  intensity: z.string().max(200).optional().or(z.literal("")),
   functionTypes: z.string().optional().or(z.literal("")),
 });
 
@@ -103,8 +105,10 @@ export async function createBehaviorMethod(
   const base = baseSchema.safeParse({
     behaviorName: formData.get("behaviorName"),
     methodType: formData.get("methodType"),
-    description: formData.get("description"),
-    functionTypes: formData.get("functionTypes"),
+    description: formData.get("description") ?? undefined,
+    baseline: formData.get("baseline") ?? undefined,
+    intensity: formData.get("intensity") ?? undefined,
+    functionTypes: formData.get("functionTypes") ?? undefined,
   });
   if (!base.success) {
     return { ok: false, error: base.error.issues[0]?.message ?? "Datos inválidos" };
@@ -137,6 +141,8 @@ export async function createBehaviorMethod(
       behaviorName,
       methodType: base.data.methodType,
       description: base.data.description?.trim() || null,
+      baseline: base.data.baseline?.trim() || null,
+      intensity: base.data.intensity?.trim() || null,
       functionTypes: functionTypes ?? [],
       config: configResult.data,
     },
@@ -166,8 +172,10 @@ export async function updateBehaviorMethod(
   const base = baseSchema.safeParse({
     behaviorName: formData.get("behaviorName"),
     methodType: existing.methodType,
-    description: formData.get("description"),
-    functionTypes: formData.get("functionTypes"),
+    description: formData.get("description") ?? undefined,
+    baseline: formData.get("baseline") ?? undefined,
+    intensity: formData.get("intensity") ?? undefined,
+    functionTypes: formData.get("functionTypes") ?? undefined,
   });
   if (!base.success) {
     return { ok: false, error: base.error.issues[0]?.message ?? "Datos inválidos" };
@@ -194,6 +202,8 @@ export async function updateBehaviorMethod(
       behaviorName,
       methodType: base.data.methodType,
       description: base.data.description?.trim() || null,
+      baseline: base.data.baseline?.trim() || null,
+      intensity: base.data.intensity?.trim() || null,
       functionTypes: functionTypes ?? [],
       config: configResult.data,
     },

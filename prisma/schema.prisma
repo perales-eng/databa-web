@@ -209,6 +209,10 @@ model Behavior {
   organizationId String
   name           String
   description    String?
+  // Definición operacional (nivel conducta, reutilizable entre estudiantes)
+  topographicalDefinition String?
+  examples                String?
+  nonExamples             String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   deletedAt      DateTime?
@@ -230,6 +234,9 @@ model BehaviorMethod {
   behaviorName   String                // snapshot for display even if behavior is deleted
   methodType     MeasurementMethodType
   description    String?
+  // Valores clínicos por estudiante (específicos de este programa, no del catálogo)
+  baseline       String?               // línea base, ej. "8-10 incidentes / sesión"
+  intensity      String?               // nivel de intensidad, ej. "Nivel 3 (>10 min)"
   functionTypes  Json?                 // array of strings (operant function categories)
   config         Json                  // method-specific configuration (validated by Zod)
   createdAt      DateTime              @default(now())

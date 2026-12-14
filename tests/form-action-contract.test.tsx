@@ -82,6 +82,8 @@ describe("contrato form → server action (anti campo-fantasma)", () => {
           behaviorName: "Conducta X",
           methodType: "FREQUENCY",
           description: "una descripción",
+          baseline: "8-10 incidentes / sesión",
+          intensity: "Nivel 3 (>10 min)",
           functionTypes: [],
           config: { saveFrequency: true, saveTotalOccurrences: true, saveIRT: true },
         }}
@@ -92,7 +94,7 @@ describe("contrato form → server action (anti campo-fantasma)", () => {
     const keys = [...fd.keys()];
 
     // Campos que la action lee del form (no-checkbox): deben estar presentes.
-    for (const k of ["behaviorName", "description", "functionTypes"]) {
+    for (const k of ["behaviorName", "description", "baseline", "intensity", "functionTypes"]) {
       expect(keys).toContain(k);
     }
     // El bug: methodType va disabled al editar → NO viaja. El fix hace que el

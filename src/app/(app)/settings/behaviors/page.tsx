@@ -20,6 +20,9 @@ export default async function BehaviorCatalogPage() {
     id: b.id,
     name: b.name,
     description: b.description,
+    topographicalDefinition: b.topographicalDefinition,
+    examples: b.examples,
+    nonExamples: b.nonExamples,
     usageCount: b._count.behaviorMethods,
   }));
 

@@ -12,14 +12,36 @@ export type BehaviorActionResult =
 const behaviorSchema = z.object({
   name: z.string().min(1, "El nombre es requerido").max(100),
   description: z.string().max(500).optional().or(z.literal("")),
+  topographicalDefinition: z.string().max(1000).optional().or(z.literal("")),
+  examples: z.string().max(1000).optional().or(z.literal("")),
+  nonExamples: z.string().max(1000).optional().or(z.literal("")),
 });
+
+/** Campos de definición operacional normalizados (trim → null si vacío). */
+function operationalDefinitionData(data: z.infer<typeof behaviorSchema>) {
+  return {
+    description: data.description?.trim() || null,
+    topographicalDefinition: data.topographicalDefinition?.trim() || null,
+    examples: data.examples?.trim() || null,
+    nonExamples: data.nonExamples?.trim() || null,
+  };
+}
+
+function parseBehaviorForm(formData: FormData) {
+  // formData.get() devuelve null para campos ausentes; los opcionales esperan
+  // undefined (null falla la validación), así que normalizamos.
+  return behaviorSchema.safeParse({
+    name: formData.get("name"),
+    description: formData.get("description") ?? undefined,
+    topographicalDefinition: formData.get("topographicalDefinition") ?? undefined,
+    examples: formData.get("examples") ?? undefined,
+    nonExamples: formData.get("nonExamples") ?? undefined,
+  });
+}
 
 export async function createBehavior(formData: FormData): Promise<BehaviorActionResult> {
   const { organization } = await requireOrganization();
-  const parsed = behaviorSchema.safeParse({
-    name: formData.get("name"),
-    description: formData.get("description"),
-  });
+  const parsed = parseBehaviorForm(formData);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos" };
   }
@@ -35,7 +57,7 @@ export async function createBehavior(formData: FormData): Promise<BehaviorAction
         where: { id: existing.id },
         data: {
           deletedAt: null,
-          description: parsed.data.description?.trim() || null,
+          ...operationalDefinitionData(parsed.data),
         },
       });
       revalidatePath("/settings/behaviors");
@@ -48,7 +70,7 @@ export async function createBehavior(formData: FormData): Promise<BehaviorAction
     data: {
       organizationId: organization.id,
       name,
-      description: parsed.data.description?.trim() || null,
+      ...operationalDefinitionData(parsed.data),
     },
   });
   revalidatePath("/settings/behaviors");
@@ -60,10 +82,7 @@ export async function updateBehavior(
   formData: FormData,
 ): Promise<BehaviorActionResult> {
   const { organization } = await requireOrganization();
-  const parsed = behaviorSchema.safeParse({
-    name: formData.get("name"),
-    description: formData.get("description"),
-  });
+  const parsed = parseBehaviorForm(formData);
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos" };
   }
@@ -87,7 +106,7 @@ export async function updateBehavior(
     where: { id },
     data: {
       name,
-      description: parsed.data.description?.trim() || null,
+      ...operationalDefinitionData(parsed.data),
     },
   });
   revalidatePath("/settings/behaviors");

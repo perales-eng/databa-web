@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { phaseAnchorDate } from "@/lib/reports/phases";
+import { computeAimLine } from "@/lib/reports/aim-line";
 
 export type TrendChartProps = {
   data: { date: string; value: number; count: number }[];
@@ -43,6 +44,10 @@ export function TrendChart({ data, variant = "line", height = 220, yLabel, phase
 
   const objList = objectives ?? [];
   const targetLines = objList.filter((o) => o.state === "active");
+  const phaseAnchors = phaseLines.map((p) => p.anchor);
+  const aimLines = targetLines
+    .map((o) => ({ o, aim: computeAimLine(dates, data, phaseAnchors, o.targetValue) }))
+    .filter((x): x is { o: typeof x.o; aim: NonNullable<typeof x.aim> } => x.aim !== null);
   const masteredLines = objList
     .filter((o) => o.state === "mastered" && o.masteredAt)
     .map((o) => ({ ...o, anchor: phaseAnchorDate(dates, o.masteredAt as string) }))
@@ -84,6 +89,20 @@ export function TrendChart({ data, variant = "line", height = 220, yLabel, phase
             stroke="hsl(var(--primary))"
             strokeDasharray="2 4"
             label={{ value: `meta: ${o.targetValue}`, position: "right", fontSize: 9, fill: "hsl(var(--primary))" }}
+          />
+        ))}
+        {aimLines.map(({ o, aim }) => (
+          <ReferenceLine
+            key={`aim-${o.id}`}
+            segment={[
+              { x: aim.fromDate, y: aim.fromValue },
+              { x: aim.toDate, y: aim.toValue },
+            ]}
+            stroke="#ea580c"
+            strokeDasharray="6 4"
+            strokeWidth={2}
+            ifOverflow="extendDomain"
+            label={{ value: "esperado", position: "insideBottomLeft", fontSize: 9, fill: "#ea580c" }}
           />
         ))}
         {masteredLines.map((o) => (
