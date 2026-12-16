@@ -157,6 +157,7 @@ export type ObjectiveDTO = {
   id: string; name: string; description: string | null;
   direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number;
   order: number; masteredAt: string | null; // YYYY-MM-DD
+  startDate: string | null; endDate: string | null; isLongTerm: boolean; // fechas YYYY-MM-DD
   goalId: string | null; goalName: string | null;
 };
 
@@ -176,7 +177,7 @@ export async function listObjectivesForMethods(
       objectivesMode: true,
       objectives: {
         orderBy: { order: "asc" },
-        select: { id: true, name: true, description: true, direction: true, targetValue: true, consecutiveSessions: true, order: true, masteredAt: true, goalId: true, goal: { select: { name: true } } },
+        select: { id: true, name: true, description: true, direction: true, targetValue: true, consecutiveSessions: true, order: true, masteredAt: true, startDate: true, endDate: true, isLongTerm: true, goalId: true, goal: { select: { name: true } } },
       },
     },
   });
@@ -188,6 +189,9 @@ export async function listObjectivesForMethods(
         id: o.id, name: o.name, description: o.description,
         direction: o.direction, targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions,
         order: o.order, masteredAt: o.masteredAt ? o.masteredAt.toISOString().slice(0, 10) : null,
+        startDate: o.startDate ? o.startDate.toISOString().slice(0, 10) : null,
+        endDate: o.endDate ? o.endDate.toISOString().slice(0, 10) : null,
+        isLongTerm: o.isLongTerm,
         goalId: o.goalId, goalName: o.goal?.name ?? null,
       })),
     };
@@ -240,7 +244,8 @@ export async function listObjectivesForStudent(
     orderBy: [{ behaviorMethodId: "asc" }, { order: "asc" }],
     select: {
       id: true, name: true, description: true, direction: true, targetValue: true,
-      consecutiveSessions: true, order: true, masteredAt: true, goalId: true, goalOrder: true,
+      consecutiveSessions: true, order: true, masteredAt: true, startDate: true, endDate: true,
+      isLongTerm: true, goalId: true, goalOrder: true,
       behaviorMethod: { select: { id: true, behaviorName: true, methodType: true } },
     },
   });
@@ -248,6 +253,9 @@ export async function listObjectivesForStudent(
     id: o.id, name: o.name, description: o.description, direction: o.direction,
     targetValue: o.targetValue, consecutiveSessions: o.consecutiveSessions, order: o.order,
     masteredAt: o.masteredAt ? o.masteredAt.toISOString().slice(0, 10) : null,
+    startDate: o.startDate ? o.startDate.toISOString().slice(0, 10) : null,
+    endDate: o.endDate ? o.endDate.toISOString().slice(0, 10) : null,
+    isLongTerm: o.isLongTerm,
     goalId: o.goalId, goalOrder: o.goalOrder,
     behaviorMethodId: o.behaviorMethod.id, behaviorName: o.behaviorMethod.behaviorName,
     methodType: o.behaviorMethod.methodType,

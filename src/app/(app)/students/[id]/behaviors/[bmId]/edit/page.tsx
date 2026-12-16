@@ -28,6 +28,14 @@ export default async function EditBehaviorMethodPage({
 
   const objData = (await listObjectivesForMethods(organization.id, [bm.id]))[bm.id] ?? { mode: "parallel" as const, objectives: [] };
 
+  // ¿El programa ya tiene mediciones? (para el estado "en progreso" de los objetivos)
+  const [mr, orr, tsr] = await Promise.all([
+    db.measurementResult.count({ where: { behaviorMethodId: bm.id } }),
+    db.opportunityResult.count({ where: { behaviorMethodId: bm.id } }),
+    db.temporalSamplingResult.count({ where: { behaviorMethodId: bm.id } }),
+  ]);
+  const hasData = mr + orr + tsr > 0;
+
   const catalog = await db.behavior.findMany({
     where: { organizationId: organization.id, deletedAt: null },
     orderBy: { name: "asc" },
@@ -72,7 +80,7 @@ export default async function EditBehaviorMethodPage({
           <CardDescription>Metas de corto plazo con criterio de dominio.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ObjectiveManager behaviorMethodId={bm.id} objectives={objData.objectives} mode={objData.mode} />
+          <ObjectiveManager behaviorMethodId={bm.id} objectives={objData.objectives} mode={objData.mode} methodType={bm.methodType} hasData={hasData} />
         </CardContent>
       </Card>
     </div>
