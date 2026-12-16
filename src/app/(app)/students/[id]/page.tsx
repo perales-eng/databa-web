@@ -5,8 +5,6 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { requireOrganization } from "@/lib/auth-helpers";
 import { getStudent } from "@/server/queries";
-import { listGoalsForStudent, listObjectivesForStudent } from "@/server/queries-reports";
-import { GoalManager } from "./_components/goal-manager";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,11 +26,6 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const student = await getStudent(organization.id, id);
   if (!student) notFound();
-
-  const [goals, studentObjectives] = await Promise.all([
-    listGoalsForStudent(organization.id, student.id),
-    listObjectivesForStudent(organization.id, student.id),
-  ]);
 
   return (
     <div>
@@ -88,7 +81,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
 
       <div className="mb-6 grid gap-4 sm:grid-cols-4">
         <StatCard label="Sesiones" value={student._count.therapySessions} />
-        <StatCard label="Programas" value={student._count.behaviorMethods} />
+        <StatCard label="Objetivos a largo plazo" value={student._count.behaviorMethods} />
         <StatCard label="ABC" value={student._count.abcRecords} />
         <StatCard label="Anecdóticos" value={student._count.anecdotalRecords} />
       </div>
@@ -147,8 +140,8 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
-              <CardTitle>Programas</CardTitle>
-              <CardDescription>Conductas a medir para este estudiante</CardDescription>
+              <CardTitle>Objetivos a largo plazo</CardTitle>
+              <CardDescription>Programas (conductas) que se le miden a este estudiante</CardDescription>
             </div>
             <Link href={`/students/${student.id}/behaviors/new`}>
               <Button size="sm">
@@ -158,7 +151,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
           </CardHeader>
           <CardContent>
             {student.behaviorMethods.length === 0 ? (
-              <EmptyState icon={Activity} text="Sin programas configurados" />
+              <EmptyState icon={Activity} text="Sin objetivos a largo plazo todavía" />
             ) : (
               <ul className="divide-y">
                 {student.behaviorMethods.map((m) => (
@@ -182,16 +175,6 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
           </CardContent>
         </Card>
       </div>
-
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle className="text-base">Objetivos de largo plazo</CardTitle>
-          <CardDescription>Metas que agrupan objetivos de corto plazo de distintas conductas.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <GoalManager studentId={student.id} goals={goals} objectives={studentObjectives} />
-        </CardContent>
-      </Card>
     </div>
   );
 }
