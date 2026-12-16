@@ -14,9 +14,6 @@ const bodySchema = z.object({
   direction: z.enum(["GTE", "LTE"]),
   targetValue: z.coerce.number().finite(),
   consecutiveSessions: z.coerce.number().int().min(1).max(20),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
-  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
-  isLongTerm: z.boolean().optional(),
 });
 
 async function ownsMethod(organizationId: string, behaviorMethodId: string) {
@@ -36,9 +33,6 @@ export async function createObjective(input: {
   direction: "GTE" | "LTE";
   targetValue: number;
   consecutiveSessions: number;
-  startDate?: string;
-  endDate?: string;
-  isLongTerm?: boolean;
 }): Promise<ObjResult> {
   const { organization } = await requireOrganization();
   const parsed = bodySchema.safeParse(input);
@@ -54,9 +48,6 @@ export async function createObjective(input: {
       direction: parsed.data.direction,
       targetValue: parsed.data.targetValue,
       consecutiveSessions: parsed.data.consecutiveSessions,
-      startDate: parsed.data.startDate ? toDate(parsed.data.startDate) : null,
-      endDate: parsed.data.endDate ? toDate(parsed.data.endDate) : null,
-      isLongTerm: parsed.data.isLongTerm ?? false,
       order: (max._max.order ?? -1) + 1,
     },
   });
@@ -66,7 +57,7 @@ export async function createObjective(input: {
 
 export async function updateObjective(
   id: string,
-  input: { name: string; description?: string; direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number; startDate?: string; endDate?: string; isLongTerm?: boolean },
+  input: { name: string; description?: string; direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number },
 ): Promise<ObjOkResult> {
   const { organization } = await requireOrganization();
   const parsed = bodySchema.safeParse(input);
@@ -80,9 +71,6 @@ export async function updateObjective(
       direction: parsed.data.direction,
       targetValue: parsed.data.targetValue,
       consecutiveSessions: parsed.data.consecutiveSessions,
-      startDate: parsed.data.startDate ? toDate(parsed.data.startDate) : null,
-      endDate: parsed.data.endDate ? toDate(parsed.data.endDate) : null,
-      isLongTerm: parsed.data.isLongTerm ?? false,
     },
   });
   revalidatePath("/reports");

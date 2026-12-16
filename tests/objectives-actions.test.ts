@@ -25,23 +25,7 @@ describe("createObjective", () => {
     const res = await createObjective({ behaviorMethodId: "bm-1", name: "80% tacto", direction: "GTE", targetValue: 80, consecutiveSessions: 3 });
     expect(res).toEqual({ ok: true, id: "ob-1" });
     expect(mockDb.objective.create).toHaveBeenCalledWith({
-      data: { behaviorMethodId: "bm-1", name: "80% tacto", description: null, direction: "GTE", targetValue: 80, consecutiveSessions: 3, startDate: null, endDate: null, isLongTerm: false, order: 3 },
-    });
-  });
-  it("persiste fechas inicio/fin y el flag isLongTerm (OLP destacado)", async () => {
-    mockDb.behaviorMethod.findFirst.mockResolvedValueOnce({ id: "bm-1" });
-    mockDb.objective.aggregate.mockResolvedValueOnce({ _max: { order: 0 } });
-    mockDb.objective.create.mockResolvedValueOnce({ id: "ob-9" });
-    await createObjective({
-      behaviorMethodId: "bm-1", name: "Meta final", direction: "LTE", targetValue: 2,
-      consecutiveSessions: 3, startDate: "2026-10-01", endDate: "2026-12-01", isLongTerm: true,
-    });
-    expect(mockDb.objective.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        isLongTerm: true,
-        startDate: new Date("2026-10-01T00:00:00.000Z"),
-        endDate: new Date("2026-12-01T00:00:00.000Z"),
-      }),
+      data: { behaviorMethodId: "bm-1", name: "80% tacto", description: null, direction: "GTE", targetValue: 80, consecutiveSessions: 3, order: 3 },
     });
   });
   it("rechaza si el método no es de la org", async () => {

@@ -460,9 +460,6 @@ model Objective {
   consecutiveSessions Int                @default(3)
   order               Int                @default(0)
   goalOrder           Int                @default(0)
-  startDate           DateTime?          // = línea de fase en el gráfico
-  endDate             DateTime?
-  isLongTerm          Boolean            @default(false) // el OLP destacado (máx 1 por método)
   masteredAt          DateTime?
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt

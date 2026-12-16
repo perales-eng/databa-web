@@ -123,7 +123,7 @@ export default async function ReportsPage({
   }
 
   // Precompute states per method: goal-attached STOs use goalStateById, loose ones derive per method.
-  type StateObj = { id: string; name: string; description: string | null; direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number; order: number; masteredAt: string | null; startDate: string | null; endDate: string | null; isLongTerm: boolean; goalId: string | null; goalName: string | null; state: "pending" | "active" | "mastered" };
+  type StateObj = { id: string; name: string; description: string | null; direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number; order: number; masteredAt: string | null; goalId: string | null; goalName: string | null; state: "pending" | "active" | "mastered" };
   const statesByMethod: Record<string, StateObj[]> = {};
   for (const [mid, od] of Object.entries(objectivesByMethod)) {
     const loose = od.objectives.filter((o) => o.goalId == null);
@@ -131,9 +131,6 @@ export default async function ReportsPage({
     const looseById = new Map(looseStates.map((s) => [s.id, s.state]));
     statesByMethod[mid] = od.objectives.map((o) => ({
       ...o,
-      startDate: o.startDate,
-      endDate: o.endDate,
-      isLongTerm: o.isLongTerm,
       state: o.goalId != null
         ? (goalStateById.get(o.id) ?? "active" as const)
         : (looseById.get(o.id) ?? "active" as const),
@@ -375,7 +372,7 @@ function MethodTab({
     targetValue: number; consecutiveSessions: number; order: number; masteredAt: string | null;
     goalId: string | null; goalName: string | null;
   }[] }>;
-  statesByMethod: Record<string, { id: string; name: string; description: string | null; direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number; order: number; masteredAt: string | null; startDate: string | null; endDate: string | null; isLongTerm: boolean; goalId: string | null; goalName: string | null; state: "pending" | "active" | "mastered" }[]>;
+  statesByMethod: Record<string, { id: string; name: string; description: string | null; direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number; order: number; masteredAt: string | null; goalId: string | null; goalName: string | null; state: "pending" | "active" | "mastered" }[]>;
 }) {
   const summary = summarizeMeasurementByMethod(measurements);
   const byMethod = groupByMethod(measurements);
@@ -416,7 +413,7 @@ function MethodTab({
                     variant="line"
                     height={180}
                     phases={phasesByMethod[s.behaviorMethodId] ?? []}
-                    objectives={states.map((o) => ({ id: o.id, name: o.name, targetValue: o.targetValue, state: o.state, masteredAt: o.masteredAt, startDate: o.startDate }))}
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, targetValue: o.targetValue, state: o.state, masteredAt: o.masteredAt }))}
                   />
                   <PhaseManager behaviorMethodId={s.behaviorMethodId} phases={phasesByMethod[s.behaviorMethodId] ?? []} />
                   <ObjectiveProgress
@@ -448,7 +445,7 @@ function MethodTab({
                     height={180}
                     yLabel="%"
                     phases={phasesByMethod[bm.id] ?? []}
-                    objectives={states.map((o) => ({ id: o.id, name: o.name, targetValue: o.targetValue, state: o.state, masteredAt: o.masteredAt, startDate: o.startDate }))}
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, targetValue: o.targetValue, state: o.state, masteredAt: o.masteredAt }))}
                   />
                   <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
                   <ObjectiveProgress
@@ -480,7 +477,7 @@ function MethodTab({
                     height={180}
                     yLabel="%"
                     phases={phasesByMethod[bm.id] ?? []}
-                    objectives={states.map((o) => ({ id: o.id, name: o.name, targetValue: o.targetValue, state: o.state, masteredAt: o.masteredAt, startDate: o.startDate }))}
+                    objectives={states.map((o) => ({ id: o.id, name: o.name, targetValue: o.targetValue, state: o.state, masteredAt: o.masteredAt }))}
                   />
                   <PhaseManager behaviorMethodId={bm.id} phases={phasesByMethod[bm.id] ?? []} />
                   <ObjectiveProgress
