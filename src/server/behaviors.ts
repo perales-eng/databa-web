@@ -26,6 +26,8 @@ const baseSchema = z.object({
   description: z.string().max(500).optional().or(z.literal("")),
   baseline: z.string().max(200).optional().or(z.literal("")),
   intensity: z.string().max(200).optional().or(z.literal("")),
+  procedure: z.string().max(2000).optional().or(z.literal("")),
+  isReduction: z.string().optional(),
   functionTypes: z.string().optional().or(z.literal("")),
 });
 
@@ -108,6 +110,8 @@ export async function createBehaviorMethod(
     description: formData.get("description") ?? undefined,
     baseline: formData.get("baseline") ?? undefined,
     intensity: formData.get("intensity") ?? undefined,
+    procedure: formData.get("procedure") ?? undefined,
+    isReduction: formData.get("isReduction") ?? undefined,
     functionTypes: formData.get("functionTypes") ?? undefined,
   });
   if (!base.success) {
@@ -123,12 +127,11 @@ export async function createBehaviorMethod(
   const configResult = parseConfig(base.data.methodType, rawConfig);
   if (!configResult.ok) return { ok: false, error: configResult.error };
 
-  const functionTypes = base.data.functionTypes
-    ? base.data.functionTypes
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : null;
+  // Las funciones operantes solo aplican a conductas a disminuir; en adquisición se descartan.
+  const isReduction = base.data.isReduction === "true";
+  const functionTypes = isReduction && base.data.functionTypes
+    ? base.data.functionTypes.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
 
   const behaviorName = base.data.behaviorName.trim();
   const catalogEntry = await upsertBehaviorByName(organization.id, behaviorName);
@@ -143,6 +146,8 @@ export async function createBehaviorMethod(
       description: base.data.description?.trim() || null,
       baseline: base.data.baseline?.trim() || null,
       intensity: base.data.intensity?.trim() || null,
+      procedure: base.data.procedure?.trim() || null,
+      isReduction,
       functionTypes: functionTypes ?? [],
       config: configResult.data,
     },
@@ -175,6 +180,8 @@ export async function updateBehaviorMethod(
     description: formData.get("description") ?? undefined,
     baseline: formData.get("baseline") ?? undefined,
     intensity: formData.get("intensity") ?? undefined,
+    procedure: formData.get("procedure") ?? undefined,
+    isReduction: formData.get("isReduction") ?? undefined,
     functionTypes: formData.get("functionTypes") ?? undefined,
   });
   if (!base.success) {
@@ -185,12 +192,11 @@ export async function updateBehaviorMethod(
   const configResult = parseConfig(base.data.methodType, rawConfig);
   if (!configResult.ok) return { ok: false, error: configResult.error };
 
-  const functionTypes = base.data.functionTypes
-    ? base.data.functionTypes
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : null;
+  // Las funciones operantes solo aplican a conductas a disminuir; en adquisición se descartan.
+  const isReduction = base.data.isReduction === "true";
+  const functionTypes = isReduction && base.data.functionTypes
+    ? base.data.functionTypes.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
 
   const behaviorName = base.data.behaviorName.trim();
   const catalogEntry = await upsertBehaviorByName(organization.id, behaviorName);
@@ -204,6 +210,8 @@ export async function updateBehaviorMethod(
       description: base.data.description?.trim() || null,
       baseline: base.data.baseline?.trim() || null,
       intensity: base.data.intensity?.trim() || null,
+      procedure: base.data.procedure?.trim() || null,
+      isReduction,
       functionTypes: functionTypes ?? [],
       config: configResult.data,
     },
