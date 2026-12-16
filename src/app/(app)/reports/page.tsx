@@ -127,7 +127,8 @@ export default async function ReportsPage({
   const statesByMethod: Record<string, StateObj[]> = {};
   for (const [mid, od] of Object.entries(objectivesByMethod)) {
     const loose = od.objectives.filter((o) => o.goalId == null);
-    const looseStates = deriveObjectiveStates(loose, od.mode);
+    // Los objetivos de corto plazo de un programa siempre son secuenciales.
+    const looseStates = deriveObjectiveStates(loose, "sequential");
     const looseById = new Map(looseStates.map((s) => [s.id, s.state]));
     statesByMethod[mid] = od.objectives.map((o) => ({
       ...o,

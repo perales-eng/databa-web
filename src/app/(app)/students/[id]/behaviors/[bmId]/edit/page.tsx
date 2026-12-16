@@ -74,7 +74,7 @@ export default async function EditBehaviorMethodPage({
           >
             <h3 className="text-base font-semibold">Objetivos</h3>
             <p className="mb-3 text-sm text-muted-foreground">Metas de corto plazo con criterio de dominio.</p>
-            <ObjectiveManager behaviorMethodId={bm.id} objectives={objData.objectives} mode={objData.mode} methodType={bm.methodType} hasData={hasData} />
+            <ObjectiveManager behaviorMethodId={bm.id} objectives={objData.objectives} methodType={bm.methodType} hasData={hasData} />
           </BehaviorMethodForm>
         </CardContent>
       </Card>

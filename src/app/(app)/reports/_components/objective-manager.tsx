@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { mutate } from "@/lib/offline-client";
 import { displayStatus } from "@/lib/reports/objectives";
 import {
-  createObjective, updateObjective, deleteObjective, reorderObjectives, setObjectivesMode,
+  createObjective, updateObjective, deleteObjective, reorderObjectives,
 } from "@/server/objectives";
 
 type Obj = {
@@ -15,8 +15,6 @@ type Obj = {
   direction: "GTE" | "LTE"; targetValue: number; consecutiveSessions: number;
   order: number; masteredAt: string | null;
 };
-type Mode = "sequential" | "parallel";
-
 type FormState = {
   id: string | null; name: string; description: string; direction: "GTE" | "LTE";
   targetValue: string; consecutiveSessions: string;
@@ -38,9 +36,9 @@ const STATUS_CLASS = {
 } as const;
 
 export function ObjectiveManager({
-  behaviorMethodId, objectives, mode, methodType, hasData,
+  behaviorMethodId, objectives, methodType, hasData,
 }: {
-  behaviorMethodId: string; objectives: Obj[]; mode: Mode;
+  behaviorMethodId: string; objectives: Obj[];
   methodType: string; hasData: boolean;
 }) {
   const [form, setForm] = React.useState<FormState>({ id: null, ...empty });
@@ -76,19 +74,13 @@ export function ObjectiveManager({
     await mutate(() => reorderObjectives(behaviorMethodId, ids));
   }
 
-  async function toggleMode() {
-    await mutate(() => setObjectivesMode(behaviorMethodId, mode === "sequential" ? "parallel" : "sequential"));
-  }
-
   const sorted = [...objectives].sort((a, b) => a.order - b.order);
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div>
         <p className="text-sm font-medium">Objetivos de corto plazo</p>
-        <Button type="button" variant="outline" size="sm" className="h-7" onClick={toggleMode}>
-          Modo: {mode === "sequential" ? "Secuencial" : "Paralelo"}
-        </Button>
+        <p className="text-xs text-muted-foreground">Se trabajan en secuencia: hasta no dominar uno, el siguiente no se inicia.</p>
       </div>
 
       <ul className="space-y-1">
