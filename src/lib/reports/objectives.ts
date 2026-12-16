@@ -22,6 +22,22 @@ export function evaluateMastery(
   return { met, streak, metAtDate: met ? points[points.length - 1].date : null };
 }
 
+export type DisplayStatus = "no_iniciado" | "en_progreso" | "logrado";
+
+/**
+ * Estado para mostrar al usuario (aplica a objetivos de corto plazo y al Objetivo
+ * a largo plazo destacado). "en progreso" apenas el programa arrancó (hay ≥1
+ * medición) y aún no se cumplió el criterio; "logrado" cuando masteredAt está
+ * seteado; "no iniciado" si todavía no hay datos.
+ */
+export function displayStatus(
+  obj: { masteredAt: string | null },
+  method: { hasData: boolean },
+): DisplayStatus {
+  if (obj.masteredAt) return "logrado";
+  return method.hasData ? "en_progreso" : "no_iniciado";
+}
+
 export type ObjectiveState = "pending" | "active" | "mastered";
 
 /**
