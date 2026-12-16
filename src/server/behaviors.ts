@@ -149,6 +149,7 @@ export async function createBehaviorMethod(
       procedure: base.data.procedure?.trim() || null,
       isReduction,
       functionTypes: functionTypes ?? [],
+      objectivesMode: "sequential", // los objetivos de corto plazo siempre van en secuencia
       config: configResult.data,
     },
   });

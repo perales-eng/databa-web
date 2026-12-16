@@ -331,8 +331,14 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [], children 
       setError(result.error);
       return;
     }
-    toast.success(initial ? "Objetivo a largo plazo actualizado" : "Objetivo a largo plazo creado");
-    router.push(`/students/${studentId}`);
+    if (initial) {
+      toast.success("Objetivo a largo plazo actualizado");
+      router.push(`/students/${studentId}`);
+    } else {
+      // Recién creado: llevamos a la edición para cargar los objetivos de corto plazo.
+      toast.success("Creado — ahora agregá los objetivos de corto plazo");
+      router.push(`/students/${studentId}/behaviors/${result.id}/edit`);
+    }
     router.refresh();
   }
 
