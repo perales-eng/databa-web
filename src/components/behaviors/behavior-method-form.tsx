@@ -31,6 +31,8 @@ type Initial = {
   description: string | null;
   baseline: string | null;
   intensity: string | null;
+  procedure: string | null;
+  isReduction: boolean;
   functionTypes: unknown;
   config: unknown;
 };
@@ -39,6 +41,9 @@ type Props = {
   studentId: string;
   initial?: Initial;
   catalog?: string[];
+  /** Contenido extra (ej. los objetivos de corto plazo) que se renderiza dentro del
+   *  formulario, después de los campos y antes de los botones Cancelar/Guardar. */
+  children?: React.ReactNode;
 };
 
 function Checkbox({
@@ -302,13 +307,14 @@ function MethodConfigFields({
   }
 }
 
-export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) {
+export function BehaviorMethodForm({ studentId, initial, catalog = [], children }: Props) {
   const router = useRouter();
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [methodType, setMethodType] = React.useState<MeasurementMethodType>(
     initial?.methodType ?? "FREQUENCY",
   );
+  const [isReduction, setIsReduction] = React.useState<boolean>(initial?.isReduction ?? false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -325,7 +331,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
       setError(result.error);
       return;
     }
-    toast.success(initial ? "Programa actualizado" : "Programa creado");
+    toast.success(initial ? "Objetivo a largo plazo actualizado" : "Objetivo a largo plazo creado");
     router.push(`/students/${studentId}`);
     router.refresh();
   }
@@ -335,7 +341,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="behaviorName">Nombre de la conducta *</Label>
+        <Label htmlFor="behaviorName">Programa *</Label>
         <Input
           id="behaviorName"
           name="behaviorName"
@@ -382,12 +388,58 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
         )}
       </div>
 
+      <div className="space-y-1">
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            name="isReduction"
+            value="true"
+            checked={isReduction}
+            onChange={(e) => setIsReduction(e.target.checked)}
+            className="h-4 w-4 rounded border-input accent-primary"
+          />
+          ¿Es una conducta a disminuir?
+        </label>
+        <p className="text-xs text-muted-foreground">
+          Habilita las funciones operantes y el criterio suele ir en “≤”. Las conductas de
+          adquisición se dejan sin marcar (criterio “≥”).
+        </p>
+      </div>
+
+      {isReduction && (
+        <div className="space-y-2">
+          <Label htmlFor="functionTypes">Función(es) operante (separadas por coma)</Label>
+          <Input
+            id="functionTypes"
+            name="functionTypes"
+            defaultValue={
+              Array.isArray(initial?.functionTypes)
+                ? (initial.functionTypes as string[]).join(", ")
+                : ""
+            }
+            placeholder="Ej: Atención, Escape, Automática"
+          />
+        </div>
+      )}
+
       <div className="rounded-lg border bg-muted/30 p-4">
         <MethodConfigFields methodType={methodType} config={initial ? config : undefined} />
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description">Descripción / notas del programa</Label>
+        <Label htmlFor="procedure">Procedimiento</Label>
+        <Textarea
+          id="procedure"
+          name="procedure"
+          defaultValue={initial?.procedure ?? ""}
+          rows={3}
+          maxLength={2000}
+          placeholder="Pasos de enseñanza. Ej: 1. Preparar materiales. 2. Presentar SD. 3. Reforzar. 4. Registrar."
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="description">Descripción / notas</Label>
         <Textarea
           id="description"
           name="description"
@@ -421,28 +473,16 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="functionTypes">Función(es) operante (separadas por coma)</Label>
-        <Input
-          id="functionTypes"
-          name="functionTypes"
-          defaultValue={
-            Array.isArray(initial?.functionTypes)
-              ? (initial.functionTypes as string[]).join(", ")
-              : ""
-          }
-          placeholder="Ej: Atención, Escape, Automática"
-        />
-      </div>
+      {children ? <div className="border-t pt-6">{children}</div> : null}
 
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 border-t pt-6">
         <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading}>
           Cancelar
         </Button>
         <Button type="submit" disabled={loading}>
-          {loading ? "Guardando…" : initial ? "Guardar cambios" : "Crear programa"}
+          {loading ? "Guardando…" : initial ? "Guardar cambios" : "Crear objetivo a largo plazo"}
         </Button>
       </div>
     </form>

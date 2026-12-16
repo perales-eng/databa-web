@@ -30,7 +30,7 @@ export default async function NewBehaviorMethodPage({ params }: { params: Promis
       </Link>
       <Card>
         <CardHeader>
-          <CardTitle>Nuevo programa</CardTitle>
+          <CardTitle>Nuevo objetivo a largo plazo</CardTitle>
           <CardDescription>{student.name}</CardDescription>
         </CardHeader>
         <CardContent>

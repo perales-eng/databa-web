@@ -237,6 +237,8 @@ model BehaviorMethod {
   // Valores clínicos por estudiante (específicos de este programa, no del catálogo)
   baseline       String?               // línea base, ej. "8-10 incidentes / sesión"
   intensity      String?               // nivel de intensidad, ej. "Nivel 3 (>10 min)"
+  procedure      String?               // pasos de enseñanza (texto libre)
+  isReduction    Boolean  @default(false) // conducta a disminuir → habilita Función(es) y criterio ≤
   functionTypes  Json?                 // array of strings (operant function categories)
   config         Json                  // method-specific configuration (validated by Zod)
   createdAt      DateTime              @default(now())

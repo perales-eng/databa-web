@@ -207,10 +207,10 @@ export function MeasureShell({ sessionId, studentId, studentName, behaviorMethod
     return (
       <div className="flex flex-col items-center gap-4 py-16 text-center">
         <p className="text-muted-foreground">
-          Este estudiante no tiene programas configurados.
+          Este estudiante no tiene objetivos a largo plazo configurados.
         </p>
         <a href={`/students/${studentId}/behaviors/new`} className="text-sm text-primary underline">
-          Agregar programa
+          Agregar objetivo a largo plazo
         </a>
       </div>
     );

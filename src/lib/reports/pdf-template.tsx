@@ -128,7 +128,7 @@ export function StudentReport(props: StudentReportProps) {
               <Text style={styles.kpiValue}>{kpis.totalTemporal}</Text>
             </View>
             <View style={styles.kpi}>
-              <Text style={styles.kpiLabel}>Programas activos</Text>
+              <Text style={styles.kpiLabel}>OLP activos</Text>
               <Text style={styles.kpiValue}>{kpis.uniqueMethods}</Text>
             </View>
             <View style={styles.kpi}>

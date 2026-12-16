@@ -28,6 +28,14 @@ export default async function EditBehaviorMethodPage({
 
   const objData = (await listObjectivesForMethods(organization.id, [bm.id]))[bm.id] ?? { mode: "parallel" as const, objectives: [] };
 
+  // ¿El programa ya tiene mediciones? (para el estado "en progreso" de los objetivos)
+  const [mr, orr, tsr] = await Promise.all([
+    db.measurementResult.count({ where: { behaviorMethodId: bm.id } }),
+    db.opportunityResult.count({ where: { behaviorMethodId: bm.id } }),
+    db.temporalSamplingResult.count({ where: { behaviorMethodId: bm.id } }),
+  ]);
+  const hasData = mr + orr + tsr > 0;
+
   const catalog = await db.behavior.findMany({
     where: { organizationId: organization.id, deletedAt: null },
     orderBy: { name: "asc" },
@@ -44,7 +52,7 @@ export default async function EditBehaviorMethodPage({
       </Link>
       <Card>
         <CardHeader>
-          <CardTitle>Editar programa</CardTitle>
+          <CardTitle>Editar objetivo a largo plazo</CardTitle>
           <CardDescription>{student.name}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -58,19 +66,16 @@ export default async function EditBehaviorMethodPage({
               description: bm.description,
               baseline: bm.baseline,
               intensity: bm.intensity,
+              procedure: bm.procedure,
+              isReduction: bm.isReduction,
               functionTypes: bm.functionTypes,
               config: bm.config,
             }}
-          />
-        </CardContent>
-      </Card>
-      <Card className="mt-4">
-        <CardHeader>
-          <CardTitle className="text-base">Objetivos</CardTitle>
-          <CardDescription>Metas de corto plazo con criterio de dominio.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ObjectiveManager behaviorMethodId={bm.id} objectives={objData.objectives} mode={objData.mode} />
+          >
+            <h3 className="text-base font-semibold">Objetivos</h3>
+            <p className="mb-3 text-sm text-muted-foreground">Metas de corto plazo con criterio de dominio.</p>
+            <ObjectiveManager behaviorMethodId={bm.id} objectives={objData.objectives} mode={objData.mode} methodType={bm.methodType} hasData={hasData} />
+          </BehaviorMethodForm>
         </CardContent>
       </Card>
     </div>

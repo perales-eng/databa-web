@@ -113,12 +113,63 @@ describe("updateBehaviorMethod", () => {
     );
   });
 
+  it("persiste procedure e isReduction, y guarda functionTypes solo si es a disminuir", async () => {
+    mockDb.behaviorMethod.findFirst.mockResolvedValueOnce({
+      id: "bm-1", organizationId: "org-1", methodType: "FREQUENCY", deletedAt: null,
+    });
+    mockDb.behaviorMethod.update.mockResolvedValueOnce({ id: "bm-1" });
+
+    const fd = new FormData();
+    fd.set("behaviorName", "Reducir mouthing");
+    fd.set("saveFrequency", "true");
+    fd.set("saveTotalOccurrences", "true");
+    fd.set("saveIRT", "false");
+    fd.set("procedure", "1. Mordedor disponible. 2. Reforzar manos ocupadas.");
+    fd.set("isReduction", "true");
+    fd.set("functionTypes", "Sensorial, Automático");
+
+    await updateBehaviorMethod("bm-1", "student-1", fd);
+
+    expect(mockDb.behaviorMethod.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          procedure: "1. Mordedor disponible. 2. Reforzar manos ocupadas.",
+          isReduction: true,
+          functionTypes: ["Sensorial", "Automático"],
+        }),
+      }),
+    );
+  });
+
+  it("ignora functionTypes si NO es una conducta a disminuir", async () => {
+    mockDb.behaviorMethod.findFirst.mockResolvedValueOnce({
+      id: "bm-1", organizationId: "org-1", methodType: "FREQUENCY", deletedAt: null,
+    });
+    mockDb.behaviorMethod.update.mockResolvedValueOnce({ id: "bm-1" });
+
+    const fd = new FormData();
+    fd.set("behaviorName", "Pedir ayuda");
+    fd.set("saveFrequency", "true");
+    fd.set("saveTotalOccurrences", "true");
+    fd.set("saveIRT", "false");
+    fd.set("isReduction", "false");
+    fd.set("functionTypes", "Escape"); // debe ignorarse
+
+    await updateBehaviorMethod("bm-1", "student-1", fd);
+
+    expect(mockDb.behaviorMethod.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ isReduction: false, functionTypes: [] }),
+      }),
+    );
+  });
+
   it("rechaza si el método no existe o no es de la organización", async () => {
     mockDb.behaviorMethod.findFirst.mockResolvedValueOnce(null);
     const fd = new FormData();
     fd.set("behaviorName", "Conducta X");
     const result = await updateBehaviorMethod("bm-x", "student-1", fd);
-    expect(result).toEqual({ ok: false, error: "Programa no encontrado" });
+    expect(result).toEqual({ ok: false, error: "Objetivo a largo plazo no encontrado" });
     expect(mockDb.behaviorMethod.update).not.toHaveBeenCalled();
   });
 });

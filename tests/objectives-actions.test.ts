@@ -31,7 +31,7 @@ describe("createObjective", () => {
   it("rechaza si el método no es de la org", async () => {
     mockDb.behaviorMethod.findFirst.mockResolvedValueOnce(null);
     const res = await createObjective({ behaviorMethodId: "x", name: "n", direction: "GTE", targetValue: 80, consecutiveSessions: 3 });
-    expect(res).toEqual({ ok: false, error: "Programa no encontrado" });
+    expect(res).toEqual({ ok: false, error: "Objetivo a largo plazo no encontrado" });
     expect(mockDb.objective.create).not.toHaveBeenCalled();
   });
   it("rechaza nombre vacío", async () => {

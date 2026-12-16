@@ -199,7 +199,7 @@ export function BehaviorRow({ behavior }: { behavior: Behavior }) {
 
   async function onDelete() {
     if (behavior.usageCount > 0) {
-      if (!confirm(`Esta conducta está usada por ${behavior.usageCount} programas. ¿Eliminar igual? Los programas existentes conservan el nombre como snapshot.`)) return;
+      if (!confirm(`Esta conducta está usada por ${behavior.usageCount} objetivos a largo plazo. ¿Eliminar igual? Los existentes conservan el nombre como snapshot.`)) return;
     } else {
       if (!confirm(`¿Eliminar "${behavior.name}"?`)) return;
     }

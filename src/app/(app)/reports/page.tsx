@@ -243,7 +243,7 @@ function GeneralTab({
         <Kpi label="Oportunidades" value={k.totalOpportunities} />
         <Kpi label="Muestreo temporal" value={k.totalTemporal} />
         <Kpi label="Estudiantes activos" value={k.uniqueStudents} />
-        <Kpi label="Programas activos" value={k.uniqueMethods} />
+        <Kpi label="OLP activos" value={k.uniqueMethods} />
         <Kpi label="Días con actividad" value={k.daysWithActivity} />
         <Kpi label="Tiempo total sesión" value={fmtHours(k.totalSessionSeconds)} />
       </div>
