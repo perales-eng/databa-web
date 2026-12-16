@@ -328,7 +328,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
       setError(result.error);
       return;
     }
-    toast.success(initial ? "Programa actualizado" : "Programa creado");
+    toast.success(initial ? "Objetivo a largo plazo actualizado" : "Objetivo a largo plazo creado");
     router.push(`/students/${studentId}`);
     router.refresh();
   }
@@ -436,7 +436,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description">Descripción / notas del programa</Label>
+        <Label htmlFor="description">Descripción / notas</Label>
         <Textarea
           id="description"
           name="description"
@@ -477,7 +477,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
           Cancelar
         </Button>
         <Button type="submit" disabled={loading}>
-          {loading ? "Guardando…" : initial ? "Guardar cambios" : "Crear programa"}
+          {loading ? "Guardando…" : initial ? "Guardar cambios" : "Crear objetivo a largo plazo"}
         </Button>
       </div>
     </form>

@@ -24,7 +24,7 @@ export function DeleteBehaviorMethodButton({
     try {
       await mutate(() => deleteBehaviorMethod(id, studentId));
     } catch {
-      toast.error("Error al eliminar el programa");
+      toast.error("Error al eliminar el objetivo a largo plazo");
       setLoading(false);
     }
   }

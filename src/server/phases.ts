@@ -31,7 +31,7 @@ export async function createPhase(input: {
   const method = await db.behaviorMethod.findFirst({
     where: { id: parsed.data.behaviorMethodId, organizationId: organization.id },
   });
-  if (!method) return { ok: false, error: "Programa no encontrado" };
+  if (!method) return { ok: false, error: "Objetivo a largo plazo no encontrado" };
 
   const phase = await db.phase.create({
     data: {

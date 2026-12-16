@@ -52,7 +52,7 @@ export default async function EditBehaviorMethodPage({
       </Link>
       <Card>
         <CardHeader>
-          <CardTitle>Editar programa</CardTitle>
+          <CardTitle>Editar objetivo a largo plazo</CardTitle>
           <CardDescription>{student.name}</CardDescription>
         </CardHeader>
         <CardContent>

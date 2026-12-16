@@ -141,7 +141,7 @@ export default async function StudentDetailPage({ params }: { params: Promise<{ 
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
               <CardTitle>Objetivos a largo plazo</CardTitle>
-              <CardDescription>Programas (conductas) que se le miden a este estudiante</CardDescription>
+              <CardDescription>Objetivos a largo plazo de este estudiante</CardDescription>
             </div>
             <Link href={`/students/${student.id}/behaviors/new`}>
               <Button size="sm">

@@ -41,7 +41,7 @@ describe("createPhase", () => {
   it("rechaza si el método no pertenece a la organización", async () => {
     mockDb.behaviorMethod.findFirst.mockResolvedValueOnce(null);
     const res = await createPhase({ behaviorMethodId: "bm-x", name: "Intervención", startDate: "2026-06-01" });
-    expect(res).toEqual({ ok: false, error: "Programa no encontrado" });
+    expect(res).toEqual({ ok: false, error: "Objetivo a largo plazo no encontrado" });
     expect(mockDb.phase.create).not.toHaveBeenCalled();
   });
 

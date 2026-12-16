@@ -167,7 +167,7 @@ export async function updateBehaviorMethod(
   const existing = await db.behaviorMethod.findFirst({
     where: { id, organizationId: organization.id, deletedAt: null },
   });
-  if (!existing) return { ok: false, error: "Programa no encontrado" };
+  if (!existing) return { ok: false, error: "Objetivo a largo plazo no encontrado" };
 
   // El tipo de método es inmutable tras la creación y su <select> se renderiza
   // `disabled`, por lo que el navegador NO lo incluye en el FormData (un control
