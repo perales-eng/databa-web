@@ -25,6 +25,7 @@ export type TrendChartProps = {
   objectives?: {
     id: string; name: string; targetValue: number;
     state: "pending" | "active" | "mastered"; masteredAt: string | null;
+    startDate?: string | null;
   }[];
 };
 
@@ -44,6 +45,11 @@ export function TrendChart({ data, variant = "line", height = 220, yLabel, phase
 
   const objList = objectives ?? [];
   const targetLines = objList.filter((o) => o.state === "active");
+  // Fecha de inicio de cada objetivo → línea de fase en el gráfico.
+  const objectivePhaseLines = objList
+    .filter((o) => o.startDate)
+    .map((o) => ({ ...o, anchor: phaseAnchorDate(dates, o.startDate as string) }))
+    .filter((o): o is typeof o & { anchor: string } => o.anchor !== null);
   const phaseAnchors = phaseLines.map((p) => p.anchor);
   const aimLines = targetLines
     .map((o) => ({ o, aim: computeAimLine(dates, data, phaseAnchors, o.targetValue) }))
@@ -80,6 +86,15 @@ export function TrendChart({ data, variant = "line", height = 220, yLabel, phase
             stroke="hsl(var(--muted-foreground))"
             strokeDasharray="4 4"
             label={{ value: p.name, position: "top", fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+          />
+        ))}
+        {objectivePhaseLines.map((o) => (
+          <ReferenceLine
+            key={`op-${o.id}`}
+            x={o.anchor}
+            stroke="hsl(var(--muted-foreground))"
+            strokeDasharray="4 4"
+            label={{ value: o.name, position: "top", fontSize: 9, fill: "hsl(var(--muted-foreground))" }}
           />
         ))}
         {targetLines.map((o) => (
