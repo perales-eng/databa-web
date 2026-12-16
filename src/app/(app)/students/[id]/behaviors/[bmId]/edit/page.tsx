@@ -58,6 +58,8 @@ export default async function EditBehaviorMethodPage({
               description: bm.description,
               baseline: bm.baseline,
               intensity: bm.intensity,
+              procedure: bm.procedure,
+              isReduction: bm.isReduction,
               functionTypes: bm.functionTypes,
               config: bm.config,
             }}

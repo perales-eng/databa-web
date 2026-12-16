@@ -31,6 +31,8 @@ type Initial = {
   description: string | null;
   baseline: string | null;
   intensity: string | null;
+  procedure: string | null;
+  isReduction: boolean;
   functionTypes: unknown;
   config: unknown;
 };
@@ -309,6 +311,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
   const [methodType, setMethodType] = React.useState<MeasurementMethodType>(
     initial?.methodType ?? "FREQUENCY",
   );
+  const [isReduction, setIsReduction] = React.useState<boolean>(initial?.isReduction ?? false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -335,7 +338,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="behaviorName">Nombre de la conducta *</Label>
+        <Label htmlFor="behaviorName">Programa *</Label>
         <Input
           id="behaviorName"
           name="behaviorName"
@@ -382,8 +385,54 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
         )}
       </div>
 
+      <div className="space-y-1">
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            name="isReduction"
+            value="true"
+            checked={isReduction}
+            onChange={(e) => setIsReduction(e.target.checked)}
+            className="h-4 w-4 rounded border-input accent-primary"
+          />
+          ¿Es una conducta a disminuir (reducir)?
+        </label>
+        <p className="text-xs text-muted-foreground">
+          Habilita las funciones operantes y el criterio suele ir en “≤”. Las conductas de
+          adquisición se dejan sin marcar (criterio “≥”).
+        </p>
+      </div>
+
+      {isReduction && (
+        <div className="space-y-2">
+          <Label htmlFor="functionTypes">Función(es) operante (separadas por coma)</Label>
+          <Input
+            id="functionTypes"
+            name="functionTypes"
+            defaultValue={
+              Array.isArray(initial?.functionTypes)
+                ? (initial.functionTypes as string[]).join(", ")
+                : ""
+            }
+            placeholder="Ej: Atención, Escape, Automática"
+          />
+        </div>
+      )}
+
       <div className="rounded-lg border bg-muted/30 p-4">
         <MethodConfigFields methodType={methodType} config={initial ? config : undefined} />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="procedure">Procedimiento</Label>
+        <Textarea
+          id="procedure"
+          name="procedure"
+          defaultValue={initial?.procedure ?? ""}
+          rows={3}
+          maxLength={2000}
+          placeholder="Pasos de enseñanza. Ej: 1. Preparar materiales. 2. Presentar SD. 3. Reforzar. 4. Registrar."
+        />
       </div>
 
       <div className="space-y-2">
@@ -419,20 +468,6 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
             placeholder="Ej: Nivel 3 (&gt;10 min)"
           />
         </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="functionTypes">Función(es) operante (separadas por coma)</Label>
-        <Input
-          id="functionTypes"
-          name="functionTypes"
-          defaultValue={
-            Array.isArray(initial?.functionTypes)
-              ? (initial.functionTypes as string[]).join(", ")
-              : ""
-          }
-          placeholder="Ej: Atención, Escape, Automática"
-        />
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
