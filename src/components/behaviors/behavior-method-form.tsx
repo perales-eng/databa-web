@@ -41,6 +41,9 @@ type Props = {
   studentId: string;
   initial?: Initial;
   catalog?: string[];
+  /** Contenido extra (ej. los objetivos de corto plazo) que se renderiza dentro del
+   *  formulario, después de los campos y antes de los botones Cancelar/Guardar. */
+  children?: React.ReactNode;
 };
 
 function Checkbox({
@@ -304,7 +307,7 @@ function MethodConfigFields({
   }
 }
 
-export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) {
+export function BehaviorMethodForm({ studentId, initial, catalog = [], children }: Props) {
   const router = useRouter();
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
@@ -395,7 +398,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
             onChange={(e) => setIsReduction(e.target.checked)}
             className="h-4 w-4 rounded border-input accent-primary"
           />
-          ¿Es una conducta a disminuir (reducir)?
+          ¿Es una conducta a disminuir?
         </label>
         <p className="text-xs text-muted-foreground">
           Habilita las funciones operantes y el criterio suele ir en “≤”. Las conductas de
@@ -470,9 +473,11 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [] }: Props) 
         </div>
       </div>
 
+      {children ? <div className="border-t pt-6">{children}</div> : null}
+
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 border-t pt-6">
         <Button type="button" variant="outline" onClick={() => router.back()} disabled={loading}>
           Cancelar
         </Button>

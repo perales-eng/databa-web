@@ -71,16 +71,11 @@ export default async function EditBehaviorMethodPage({
               functionTypes: bm.functionTypes,
               config: bm.config,
             }}
-          />
-        </CardContent>
-      </Card>
-      <Card className="mt-4">
-        <CardHeader>
-          <CardTitle className="text-base">Objetivos</CardTitle>
-          <CardDescription>Metas de corto plazo con criterio de dominio.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ObjectiveManager behaviorMethodId={bm.id} objectives={objData.objectives} mode={objData.mode} methodType={bm.methodType} hasData={hasData} />
+          >
+            <h3 className="text-base font-semibold">Objetivos</h3>
+            <p className="mb-3 text-sm text-muted-foreground">Metas de corto plazo con criterio de dominio.</p>
+            <ObjectiveManager behaviorMethodId={bm.id} objectives={objData.objectives} mode={objData.mode} methodType={bm.methodType} hasData={hasData} />
+          </BehaviorMethodForm>
         </CardContent>
       </Card>
     </div>

@@ -86,7 +86,7 @@ export function ObjectiveManager({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">Objetivos de corto plazo</p>
-        <Button variant="outline" size="sm" className="h-7" onClick={toggleMode}>
+        <Button type="button" variant="outline" size="sm" className="h-7" onClick={toggleMode}>
           Modo: {mode === "sequential" ? "Secuencial" : "Paralelo"}
         </Button>
       </div>
@@ -115,7 +115,10 @@ export function ObjectiveManager({
         Las fechas de inicio y fin de cada objetivo las calcula la app con los datos de las sesiones (cuándo se cumple cada criterio).
       </p>
 
-      <div className="flex flex-wrap items-end gap-2 rounded border border-dashed p-2">
+      <div
+        className="flex flex-wrap items-end gap-2 rounded border border-dashed p-2"
+        onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
+      >
         <Input placeholder="Nombre (ej. Objetivo a corto plazo 1)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="h-8 w-48" />
         <Input placeholder="Descripción (opcional)" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="h-8 w-56" />
         <div className="flex items-center gap-1">
@@ -131,10 +134,10 @@ export function ObjectiveManager({
           <span className="text-xs text-muted-foreground">Nº sesiones</span>
           <Input type="number" placeholder="3" value={form.consecutiveSessions} onChange={(e) => setForm({ ...form, consecutiveSessions: e.target.value })} className="h-8 w-16" />
         </div>
-        <Button size="sm" className="h-8" onClick={save} disabled={pending || !form.name || form.targetValue === ""}>
+        <Button type="button" size="sm" className="h-8" onClick={save} disabled={pending || !form.name || form.targetValue === ""}>
           {form.id ? "Guardar" : <><Plus className="h-3.5 w-3.5" /> Agregar</>}
         </Button>
-        {form.id && <Button variant="ghost" size="sm" className="h-8" onClick={() => setForm({ id: null, ...empty })}>Cancelar</Button>}
+        {form.id && <Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => setForm({ id: null, ...empty })}>Cancelar</Button>}
         {error && <p className="w-full text-xs text-destructive">{error}</p>}
       </div>
     </div>
