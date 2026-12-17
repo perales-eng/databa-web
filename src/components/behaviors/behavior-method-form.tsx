@@ -349,7 +349,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [], children 
       }
       setLoading(false);
       toast.success("Objetivo a largo plazo creado");
-      router.push(`/students/${studentId}/behaviors/${result.id}/edit`);
+      router.push(`/students/${studentId}`);
     }
     router.refresh();
   }
