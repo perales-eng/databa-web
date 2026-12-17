@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireOrganization } from "@/lib/auth-helpers";
@@ -222,19 +221,25 @@ export async function updateBehaviorMethod(
   return { ok: true, id };
 }
 
-export async function deleteBehaviorMethod(id: string, studentId: string) {
+export async function deleteBehaviorMethod(
+  id: string,
+  studentId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
   const { organization } = await requireOrganization();
 
   const existing = await db.behaviorMethod.findFirst({
     where: { id, organizationId: organization.id, deletedAt: null },
   });
-  if (!existing) return;
+  // Idempotente: si ya no está, no es un error.
+  if (!existing) return { ok: true };
 
   await db.behaviorMethod.update({
     where: { id },
     data: { deletedAt: new Date() },
   });
 
+  // Sin redirect(): el usuario ya está en el perfil. El cliente hace router.refresh()
+  // y mutate() purga el cache del service worker al recibir {ok:true}.
   revalidatePath(`/students/${studentId}`);
-  redirect(`/students/${studentId}`);
+  return { ok: true };
 }
