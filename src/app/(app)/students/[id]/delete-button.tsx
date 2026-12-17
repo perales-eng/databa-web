@@ -1,12 +1,15 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { deleteStudent } from "@/server/students";
 import { mutate } from "@/lib/offline-client";
 
 export function DeleteStudentButton({ id, name }: { id: string; name: string }) {
+  const router = useRouter();
   const [pending, startTransition] = React.useTransition();
 
   function onClick() {
@@ -14,7 +17,14 @@ export function DeleteStudentButton({ id, name }: { id: string; name: string }) 
       return;
     }
     startTransition(async () => {
-      await mutate(() => deleteStudent(id));
+      const result = await mutate(() => deleteStudent(id));
+      if (!result.ok) {
+        toast.error(result.error ?? "No se pudo eliminar al estudiante");
+        return;
+      }
+      // mutate() ya emitió el evento → SyncRefresh purgó el HTML_CACHE del SW,
+      // así que el destino se pide fresco (sin el estudiante borrado).
+      router.push(result.redirectTo);
     });
   }
 

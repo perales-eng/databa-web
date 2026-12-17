@@ -64,6 +64,19 @@ export function useQueueStatus(): QueueStatus {
 
 // ---------- "Intenta o encola" ----------
 
+/** Nombre del evento que emitimos cuando sincronizamos ops exitosamente.
+ *  Un componente en el layout lo escucha y dispara router.refresh() para
+ *  que la UI muestre los datos frescos sin que el usuario tenga que recargar. */
+export const QUEUE_SYNCED_EVENT = "databa:queue-synced";
+
+/** Emite el evento global de sync → SyncRefresh purga el HTML_CACHE del SW y
+ *  hace router.refresh(). Idempotente y seguro en SSR. */
+function emitSynced(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(QUEUE_SYNCED_EVENT, { detail: { ok: 1 } }));
+  }
+}
+
 /**
  * Patrón principal para acciones críticas offline-aware:
  * - Si hay red: intenta ejecutar el server action directamente.
@@ -84,12 +97,8 @@ export async function runOrEnqueue(
   try {
     const result = await run();
     if (result.ok) {
-      // Mutation ONLINE exitosa: emitir evento para que SyncRefresh purgue
-      // el cache HTML del SW y haga router.refresh(). Sin esto, el SW seguiría
-      // sirviendo HTML stale (stale-while-revalidate) en la próxima navegación.
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent(QUEUE_SYNCED_EVENT, { detail: { ok: 1 } }));
-      }
+      // Mutation ONLINE exitosa: purgar el HTML_CACHE del SW y refrescar.
+      emitSynced();
       return { ok: true, deferred: false };
     }
     // Error de app (validación, permisos). No encolamos, devolvemos al UI.
@@ -320,11 +329,6 @@ export function useCachedSnapshot<T>(key: string): {
 
 let workerStarted = false;
 
-/** Nombre del evento que emitimos cuando sincronizamos ops exitosamente.
- *  Un componente en el layout lo escucha y dispara router.refresh() para
- *  que la UI muestre los datos frescos sin que el usuario tenga que recargar. */
-export const QUEUE_SYNCED_EVENT = "databa:queue-synced";
-
 /**
  * Wrapper que ejecuta un server action mutación y si sale OK dispara el evento
  * de refresh global (el mismo que usa la cola offline al sincronizar). Esto
@@ -342,19 +346,26 @@ export const QUEUE_SYNCED_EVENT = "databa:queue-synced";
 export async function mutate<T>(
   action: Promise<T> | (() => Promise<T>),
 ): Promise<T> {
-  const result = await (typeof action === "function" ? action() : action);
-  // Emitimos si el resultado NO indica fallo explícito. Esto cubre tanto
-  // acciones que devuelven {ok: true}, como las que devuelven void o hacen
-  // redirect (deleteStudent, etc.). Solo cancelamos si { ok: false }.
-  const indicatesFailure =
-    result != null &&
-    typeof result === "object" &&
-    "ok" in result &&
-    (result as { ok: boolean }).ok === false;
-  if (!indicatesFailure && typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(QUEUE_SYNCED_EVENT, { detail: { ok: 1 } }));
+  try {
+    const result = await (typeof action === "function" ? action() : action);
+    // Emitimos salvo que el resultado indique fallo explícito ({ok:false}).
+    // Esto cubre acciones que devuelven {ok:true}, void, o {ok:true, redirectTo}.
+    const indicatesFailure =
+      result != null &&
+      typeof result === "object" &&
+      "ok" in result &&
+      (result as { ok: boolean }).ok === false;
+    if (!indicatesFailure) emitSynced();
+    return result;
+  } catch (err) {
+    // La action lanzó (p.ej. un redirect() → NEXT_REDIRECT, o un error
+    // inesperado). Purgamos SIEMPRE al lanzar: preferimos un refresh extra a
+    // servir HTML stale tras una mutación. Un error pre-escritura (validación,
+    // 401) dispara un refresh de más, pero es un false positive inocuo (solo
+    // refetchea). Re-lanzamos para que el caller maneje el error/redirect.
+    emitSynced();
+    throw err;
   }
-  return result;
 }
 
 export function startQueueWorker() {
