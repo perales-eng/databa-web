@@ -49,6 +49,12 @@ vi.mock("@/server/sessions", () => ({
   updateSession,
   createSession: vi.fn(async () => ({ ok: true, id: "sess-1" })),
 }));
+vi.mock("@/server/objectives", () => ({
+  createObjective: vi.fn(async () => ({ ok: true, id: "ob-1" })),
+  updateObjective: vi.fn(async () => ({ ok: true })),
+  deleteObjective: vi.fn(async () => ({ ok: true })),
+  reorderObjectives: vi.fn(async () => ({ ok: true })),
+}));
 
 import { BehaviorMethodForm } from "@/components/behaviors/behavior-method-form";
 import { StudentForm } from "@/app/(app)/students/student-form";

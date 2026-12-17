@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { createBehaviorMethod, updateBehaviorMethod } from "@/server/behaviors";
+import { createObjective } from "@/server/objectives";
+import { ObjectiveManager, type DraftObjective } from "@/app/(app)/reports/_components/objective-manager";
 import { mutate } from "@/lib/offline-client";
 import type { MeasurementMethodType } from "@prisma/client";
 
@@ -315,6 +317,7 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [], children 
     initial?.methodType ?? "FREQUENCY",
   );
   const [isReduction, setIsReduction] = React.useState<boolean>(initial?.isReduction ?? false);
+  const [draftObjectives, setDraftObjectives] = React.useState<DraftObjective[]>([]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -326,17 +329,26 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [], children 
       ? updateBehaviorMethod.bind(null, initial.id, studentId)
       : createBehaviorMethod.bind(null, studentId);
     const result = await mutate(() => action(formData));
-    setLoading(false);
     if (!result.ok) {
+      setLoading(false);
       setError(result.error);
       return;
     }
     if (initial) {
+      setLoading(false);
       toast.success("Objetivo a largo plazo actualizado");
       router.push(`/students/${studentId}`);
     } else {
-      // Recién creado: llevamos a la edición para cargar los objetivos de corto plazo.
-      toast.success("Creado — ahora agregá los objetivos de corto plazo");
+      // Guardamos los objetivos de corto plazo cargados en el mismo formulario.
+      for (const d of draftObjectives) {
+        await mutate(() => createObjective({
+          behaviorMethodId: result.id,
+          name: d.name, description: d.description, direction: d.direction,
+          targetValue: d.targetValue, consecutiveSessions: d.consecutiveSessions,
+        }));
+      }
+      setLoading(false);
+      toast.success("Objetivo a largo plazo creado");
       router.push(`/students/${studentId}/behaviors/${result.id}/edit`);
     }
     router.refresh();
@@ -479,7 +491,18 @@ export function BehaviorMethodForm({ studentId, initial, catalog = [], children 
         </div>
       </div>
 
-      {children ? <div className="border-t pt-6">{children}</div> : null}
+      {initial
+        ? (children ? <div className="border-t pt-6">{children}</div> : null)
+        : (
+          <div className="border-t pt-6">
+            <ObjectiveManager
+              draft
+              methodType={methodType}
+              draftValue={draftObjectives}
+              onDraftChange={setDraftObjectives}
+            />
+          </div>
+        )}
 
       {error && <p className="text-sm text-destructive">{error}</p>}
 
