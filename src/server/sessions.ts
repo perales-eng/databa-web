@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireOrganization } from "@/lib/auth-helpers";
@@ -97,20 +96,25 @@ export async function updateSession(id: string, formData: FormData): Promise<Ses
   return { ok: true, id };
 }
 
-export async function deleteSession(id: string) {
+export async function deleteSession(
+  id: string,
+): Promise<{ ok: true; redirectTo: string } | { ok: false; error: string }> {
   const { organization } = await requireOrganization();
   const existing = await db.therapySession.findFirst({
     where: { id, organizationId: organization.id, deletedAt: null },
   });
-  if (!existing) return;
+  // Idempotente: si ya no está, no es un error. Sin studentId usamos la lista.
+  if (!existing) return { ok: true, redirectTo: "/students" };
 
   await db.therapySession.update({
     where: { id },
     data: { deletedAt: new Date() },
   });
 
+  // Sin redirect(): el cliente navega con router.push y mutate() purga el
+  // cache del service worker al recibir {ok:true}.
   revalidatePath("/calendar");
   revalidatePath(`/students/${existing.studentId}`);
   revalidatePath("/dashboard");
-  redirect(`/students/${existing.studentId}`);
+  return { ok: true, redirectTo: `/students/${existing.studentId}` };
 }
