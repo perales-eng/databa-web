@@ -20,7 +20,7 @@ vi.mock("@/server/behavior-catalog", () => ({
   upsertBehaviorByName: vi.fn(async () => ({ id: "behavior-1", name: "Conducta X" })),
 }));
 
-import { updateBehaviorMethod } from "@/server/behaviors";
+import { updateBehaviorMethod, deleteBehaviorMethod } from "@/server/behaviors";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -170,6 +170,30 @@ describe("updateBehaviorMethod", () => {
     fd.set("behaviorName", "Conducta X");
     const result = await updateBehaviorMethod("bm-x", "student-1", fd);
     expect(result).toEqual({ ok: false, error: "Objetivo a largo plazo no encontrado" });
+    expect(mockDb.behaviorMethod.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleteBehaviorMethod", () => {
+  it("soft-borra (setea deletedAt) y devuelve {ok:true} sin lanzar (no usa redirect)", async () => {
+    mockDb.behaviorMethod.findFirst.mockResolvedValueOnce({ id: "bm-1", organizationId: "org-1", deletedAt: null });
+    mockDb.behaviorMethod.update.mockResolvedValueOnce({ id: "bm-1" });
+
+    const res = await deleteBehaviorMethod("bm-1", "student-1");
+
+    expect(res).toEqual({ ok: true });
+    expect(mockDb.behaviorMethod.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "bm-1" },
+        data: expect.objectContaining({ deletedAt: expect.any(Date) }),
+      }),
+    );
+  });
+
+  it("si no existe, devuelve {ok:true} (idempotente) sin update", async () => {
+    mockDb.behaviorMethod.findFirst.mockResolvedValueOnce(null);
+    const res = await deleteBehaviorMethod("x", "student-1");
+    expect(res).toEqual({ ok: true });
     expect(mockDb.behaviorMethod.update).not.toHaveBeenCalled();
   });
 });
